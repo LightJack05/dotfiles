@@ -48,6 +48,17 @@ ls.add_snippets("tex", {
   ),
 })
 
+ls.add_snippets("go", {
+  s(
+    { trig = "iferr", dscr = "Check err != nil" },
+    fmta("if <> != nil {\n\t<>\n}<>", { i(1, "err"), i(2, "return err"), i(0) })
+  ),
+  s(
+    { trig = "iferrc", dscr = "Compact err check: if err := f(); err != nil" },
+    fmta("if <> := <>; <> != nil {\n\t<>\n}<>", { i(1, "err"), i(2, "foo()"), rep(1), i(3, "return err"), i(0) })
+  ),
+})
+
 -- Keymap
 vim.keymap.set({ "n", "i", "s" }, "<C-L>", function() require("luasnip").jump(1) end, { silent = true })
 vim.keymap.set({ "n", "i", "s" }, "<C-H>", function() require("luasnip").jump(-1) end, { silent = true })
