@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -exo pipefail
 
-source STATE.env
+if [[ -f STATE.env ]]; then
+    source STATE.env
+fi
 
 export NIXPKGS_ALLOW_UNFREE=1
 
