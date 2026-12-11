@@ -1,6 +1,19 @@
-#/usr/bin/env bash
-set -euxo pipefail
+#!/usr/bin/env bash
+set -exo pipefail
+
+source STATE.env
 
 export NIXPKGS_ALLOW_UNFREE=1
 
-nix run home-manager -- switch --flake .#default --impure
+if [[ ! -z "$1" ]]; then
+    echo "HOME_PROFILE=$1" > STATE.env
+    source STATE.env
+fi
+
+
+if [[ -z "$HOME_PROFILE" ]]; then
+    echo "No env specified."
+    exit 1
+fi
+
+nix run home-manager -- switch --flake ".#$HOME_PROFILE" --impure

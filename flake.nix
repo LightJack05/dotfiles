@@ -52,7 +52,12 @@
   };
 
   outputs =
-    inputs@{ nixpkgs, home-manager, nixvim, ... }:
+    inputs@{
+      nixpkgs,
+      home-manager,
+      nixvim,
+      ...
+    }:
     let
       # Only used by the standalone (non-NixOS) path below.
       username = builtins.getEnv "USER";
@@ -76,26 +81,47 @@
       hyprmonitormanager = inputs.hyprmonitormanager.packages.${system}.default;
     in
     {
-      # For consumption from other flakes (e.g. your NixOS config).
-      # Pure — no getEnv involved on this path.
-      homeModules.default = ./home.nix;
+      homeModules.desktop = ./profiles/desktop.nix;
+      homeModules.headless = ./profiles/headless.nix;
+      homeModules.minimal = ./profiles/minimal.nix;
 
-      # Standalone use on Arch/Ubuntu/etc:
-      #   home-manager switch --flake .#default --impure
-      homeConfigurations.default = home-manager.lib.homeManagerConfiguration {
+      homeConfigurations.desktop = home-manager.lib.homeManagerConfiguration {
         inherit pkgs;
         extraSpecialArgs = { inherit tmuxScripts snx hyprmonitormanager; };
         modules = [
           nixvim.homeModules.nixvim
-          ./home.nix
+          ./profiles/desktop.nix
           {
             home.username = username;
             home.homeDirectory = homeDirectory;
+            targets.genericLinux.nixGL.packages = inputs.nixGL.packages;
+          }
+        ];
+      };
 
-            # Non-NixOS: enable home-manager's nixGL integration so
-            # config.lib.nixGL.wrap routes GPU apps through the host drivers.
-            # defaultWrapper defaults to "mesa" (nixGLIntel — drives AMD too).
-            # On NixOS this is left unset, so lib.nixGL.wrap is a no-op.
+      homeConfigurations.headless = home-manager.lib.homeManagerConfiguration {
+        inherit pkgs;
+        extraSpecialArgs = { inherit tmuxScripts snx hyprmonitormanager; };
+        modules = [
+          nixvim.homeModules.nixvim
+          ./profiles/headless.nix
+          {
+            home.username = username;
+            home.homeDirectory = homeDirectory;
+            targets.genericLinux.nixGL.packages = inputs.nixGL.packages;
+          }
+        ];
+      };
+
+      homeConfigurations.minimal = home-manager.lib.homeManagerConfiguration {
+        inherit pkgs;
+        extraSpecialArgs = { inherit tmuxScripts snx hyprmonitormanager; };
+        modules = [
+          nixvim.homeModules.nixvim
+          ./profiles/minimal.nix
+          {
+            home.username = username;
+            home.homeDirectory = homeDirectory;
             targets.genericLinux.nixGL.packages = inputs.nixGL.packages;
           }
         ];

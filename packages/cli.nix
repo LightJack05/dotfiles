@@ -3,12 +3,6 @@
   home.packages = (
     with pkgs;
     [
-      jq
-      _7zz
-      android-tools
-      brightnessctl # XF86MonBrightness keybinds (hypr)
-      calf
-      cowsay
       claude-code
       antigravity-cli
       dmidecode
@@ -23,10 +17,6 @@
       lolcat
       lshw
       mtr
-      noto-fonts
-      noto-fonts-cjk-sans
-      noto-fonts-cjk-serif
-      noto-fonts-color-emoji
       ollama
       podman
       podman-compose
@@ -36,12 +26,6 @@
       squashfsTools
       stow
       tea
-      time
-      tree
-      unicode-emoji
-      zip
-      unzip
-      wev
     ]
   );
 }

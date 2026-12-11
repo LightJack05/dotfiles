@@ -35,6 +35,7 @@ in
 
         system-config-printer
         tor-browser
+        wev
       ]
     )
   );
