@@ -1,4 +1,4 @@
-#/usr/bin/env bash
+#!/usr/bin/env bash
 set -euxo pipefail
 
 cd /home/LightJack05/dotfiles/
