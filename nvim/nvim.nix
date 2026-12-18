@@ -56,7 +56,7 @@ let
 
     # Nix (lspconfig server name is `nil_ls`). Format with `nixfmt` from PATH
     # (installed globally via home.packages, below).
-    nil_ls.settings."nil".formatting.command = [ "nixfmt" ];
+    nil_ls.settings."nil".formatting.command = [ "nixfmt" "--indent" "4" ];
   };
 
   # The same server names as a Lua list literal, for the activation guard below.
