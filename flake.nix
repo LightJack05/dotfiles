@@ -52,18 +52,13 @@
     };
 
     outputs =
-        inputs@{
-            nixpkgs,
-            home-manager,
-            nixvim,
-            ...
-        }:
+        inputs:
         let
             # Only used by the standalone (non-NixOS) path below.
             username = builtins.getEnv "USER";
             homeDirectory = builtins.getEnv "HOME";
             system = builtins.currentSystem;
-            pkgs = nixpkgs.legacyPackages.${system};
+            pkgs = inputs.nixpkgs.legacyPackages.${system};
 
             # Packaged helper scripts (each a standalone flake input above).
             tmuxScripts = {
@@ -82,11 +77,11 @@
 
             mkHomeConfig =
                 profile:
-                home-manager.lib.homeManagerConfiguration {
+                inputs.home-manager.lib.homeManagerConfiguration {
                     pkgs = pkgs;
                     extraSpecialArgs = { inherit tmuxScripts snx hyprmonitormanager; };
                     modules = [
-                        nixvim.homeModules.nixvim
+                        inputs.nixvim.homeModules.nixvim
                         profile
                         {
                             home.username = username;
@@ -95,14 +90,39 @@
                         }
                     ];
                 };
+
+            mkHomeModule =
+                profile:
+                { pkgs, ... }:
+                let
+                    sys = pkgs.stdenv.hostPlatform.system;
+                in
+                {
+                    imports = [
+                        inputs.nixvim.homeModules.nixvim
+                        profile
+                    ];
+                    _module.args = {
+                        tmuxScripts = {
+                            git-finder = inputs.tmux-git-finder.packages.${sys}.default;
+                            sessionizer = inputs.tmux-sessionizer.packages.${sys}.default;
+                            scratchpad = inputs.tmux-scratchpad.packages.${sys}.default;
+                            nix-finder = inputs.tmux-nix-finder.packages.${sys}.default;
+                            git-cloner = inputs.tmux-git-cloner.packages.${sys}.default;
+                        };
+                        snx = inputs.snx.packages.${sys}.default;
+                        hyprmonitormanager = inputs.hyprmonitormanager.packages.${sys}.default;
+                    };
+                };
         in
         {
-            homeModules.desktop = ./profiles/desktop.nix;
-            homeModules.headless = ./profiles/headless.nix;
-            homeModules.minimal = ./profiles/minimal.nix;
+            homeModules.desktop = mkHomeModule ./profiles/desktop.nix;
+            homeModules.headless = mkHomeModule ./profiles/headless.nix;
+            homeModules.minimal = mkHomeModule ./profiles/minimal.nix;
 
             homeConfigurations.desktop = mkHomeConfig ./profiles/desktop.nix;
             homeConfigurations.headless = mkHomeConfig ./profiles/headless.nix;
             homeConfigurations.minimal = mkHomeConfig ./profiles/minimal.nix;
         };
+
 }
