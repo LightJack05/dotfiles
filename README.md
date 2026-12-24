@@ -13,9 +13,31 @@ The config is split into profiles, each building on the previous one:
 | `minimal`  | zsh, git and a few basic CLI tools |
 | `headless` | `minimal` plus tmux, nvim, ssh, snx and CLI/dev tooling |
 | `desktop`  | `headless` plus Hyprland, waybar, kitty, theming and GUI apps |
-| `macos`    | `headless` plus kitty, fonts and the GUI apps that nixpkgs builds for macOS |
+| `macos`    | `headless` plus kitty, fonts, GUI apps, a Linux-style keyboard (Karabiner + `us_custom` layout), LinearMouse and macOS defaults; stock macOS window manager |
+| `macos-desktop` | `macos` plus AeroSpace (tiling), SketchyBar, Raycast and Shottr: a Hyprland-like desktop |
 
-On macOS, install Nix first (with flakes enabled), then run `./apply.sh macos`. Apps are copied to `~/Applications/Home Manager Apps` and fonts to `~/Library/Fonts/HomeManager`.
+On macOS, install Nix first (with flakes enabled), then run `./apply.sh macos` (or `macos-desktop`). Apps are copied to `~/Applications/Home Manager Apps` and fonts to `~/Library/Fonts/HomeManager`. The repo is expected at `~/dotfiles` (the Karabiner config is linked from there).
+
+#### macOS keyboard
+Karabiner turns the MacBook keyboard into a PC-style layout (built-in keyboard only):
+
+| Physical key | Acts as |
+|---|---|
+| fn | Command (copy/paste etc., like Ctrl on Linux); a real **Ctrl inside kitty** |
+| Control | fn |
+| Option, Caps Lock | window-manager modifier (Ctrl+Option+Command, "WM") |
+| Left Command | Option (Alt) |
+| Right Command | Option (AltGr, for ä/ö/ü/ß/€ via the `US Custom` layout) |
+
+`keyboard-layout/us_custom.keylayout` is generated from the same definition as the xkb layout: `python3 keyboard-layout/generate.py > keyboard-layout/us_custom.keylayout`.
+
+#### macOS desktop keybindings (AeroSpace)
+Mirrors the Hyprland bindings with WM in place of SUPER. Because WM already includes Ctrl and Option, focusing a neighbouring window is **WM+Shift+hjkl/arrows** (instead of SUPER+CTRL), and workspaces 21-40 are reached through the WORKSPACE/MOVE modes (WM+w / WM+m, then Alt+number). Screenshot is WM+p. Raycast's launcher, clipboard history and emoji hotkeys (WM+Space, WM+v, WM+.) are set inside Raycast.
+
+#### One-time manual steps on a fresh Mac
+- Approve the Karabiner driver and grant permissions in System Settings → Privacy & Security (Accessibility: AeroSpace, Raycast, Karabiner; Input Monitoring: Karabiner; Screen Recording: Shottr).
+- Add the `US Custom` input source (System Settings → Keyboard → Input Sources; log out once after the first install).
+- Set Raycast's hotkeys, and "Require password … Immediately" under Lock Screen (for WM+\\ to lock).
 
 On first setup, pass the profile you want to install:
 

@@ -1,1 +1,4 @@
 STATE.env
+# Karabiner-Elements writes these next to its (repo-linked) config
+karabiner/config/automatic_backups/
+karabiner/config/assets/
