@@ -2,23 +2,28 @@
 
 let
   home = config.home.homeDirectory;
+  isLinux = pkgs.stdenv.hostPlatform.isLinux;
+  # Android Studio's default SDK location differs per OS.
+  androidHome = if isLinux then "${home}/Android/Sdk" else "${home}/Library/Android/sdk";
 in
 {
   # Env vars (shell-agnostic; exported via hm-session-vars.sh).
   home.sessionVariables = {
-    ANDROID_HOME = "${home}/Android/Sdk";
-    JAVA_HOME = "/usr/lib/jvm/default"; # system JDK, not nix-managed
+    ANDROID_HOME = androidHome;
     MAKEFLAGS = "-j32";
     NIXPKGS_ALLOW_UNFREE = "1";
+  }
+  // lib.optionalAttrs isLinux {
+    JAVA_HOME = "/usr/lib/jvm/default"; # system JDK, not nix-managed
   };
 
   # PATH additions (replaces the manual `export PATH=$PATH:...` lines).
   home.sessionPath = [
     "${home}/.dotnet/tools"
     "${home}/go/bin"
-    "${home}/Android/Sdk/cmdline-tools/latest/bin"
-    "${home}/Android/Sdk/platform-tools"
-    "${home}/Android/Sdk/emulator"
+    "${androidHome}/cmdline-tools/latest/bin"
+    "${androidHome}/platform-tools"
+    "${androidHome}/emulator"
   ];
 
   programs.zsh = {
@@ -57,6 +62,9 @@ in
       (lib.mkBefore ''
         if [ -e /etc/profile.d/nix.sh ]; then
           . /etc/profile.d/nix.sh
+        elif [ -e /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh ]; then
+          # macOS / multi-user installs without /etc/profile.d
+          . /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
         fi
 
         # Make zsh completions from nix packages discoverable before grml runs

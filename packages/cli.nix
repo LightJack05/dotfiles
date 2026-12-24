@@ -1,11 +1,10 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 {
   home.packages = (
     with pkgs;
     [
       claude-code
       antigravity-cli
-      dmidecode
       fastfetch
       figlet
       fio
@@ -13,9 +12,7 @@
       hexedit
       htop
       inetutils
-      inotify-tools
       lolcat
-      lshw
       mtr
       ollama
       podman
@@ -26,6 +23,12 @@
       squashfsTools
       stow
       tea
+    ]
+    # Linux-only tools (no macOS build in nixpkgs).
+    ++ lib.optionals stdenv.hostPlatform.isLinux [
+      dmidecode
+      inotify-tools
+      lshw
     ]
   );
 }

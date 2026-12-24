@@ -13,6 +13,9 @@ The config is split into profiles, each building on the previous one:
 | `minimal`  | zsh, git and a few basic CLI tools |
 | `headless` | `minimal` plus tmux, nvim, ssh, snx and CLI/dev tooling |
 | `desktop`  | `headless` plus Hyprland, waybar, kitty, theming and GUI apps |
+| `macos`    | `headless` plus kitty, fonts and the GUI apps that nixpkgs builds for macOS |
+
+On macOS, install Nix first (with flakes enabled), then run `./apply.sh macos`. Apps are copied to `~/Applications/Home Manager Apps` and fonts to `~/Library/Fonts/HomeManager`.
 
 On first setup, pass the profile you want to install:
 

@@ -86,8 +86,12 @@
                         {
                             home.username = username;
                             home.homeDirectory = homeDirectory;
-                            targets.genericLinux.nixGL.packages = inputs.nixGL.packages;
                         }
+                        # nixGL only applies to non-NixOS Linux; on macOS
+                        # config.lib.nixGL.wrap stays a no-op passthrough.
+                        (pkgs.lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+                            targets.genericLinux.nixGL.packages = inputs.nixGL.packages;
+                        })
                     ];
                 };
 
@@ -119,10 +123,12 @@
             homeModules.desktop = mkHomeModule ./profiles/desktop.nix;
             homeModules.headless = mkHomeModule ./profiles/headless.nix;
             homeModules.minimal = mkHomeModule ./profiles/minimal.nix;
+            homeModules.macos = mkHomeModule ./profiles/macos.nix;
 
             homeConfigurations.desktop = mkHomeConfig ./profiles/desktop.nix;
             homeConfigurations.headless = mkHomeConfig ./profiles/headless.nix;
             homeConfigurations.minimal = mkHomeConfig ./profiles/minimal.nix;
+            homeConfigurations.macos = mkHomeConfig ./profiles/macos.nix;
         };
 
 }
