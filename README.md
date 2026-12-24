@@ -16,7 +16,7 @@ The config is split into profiles, each building on the previous one:
 | `macos`    | `headless` plus kitty, fonts, GUI apps, a Linux-style keyboard (Karabiner + `us_custom` layout), LinearMouse and macOS defaults; stock macOS window manager |
 | `macos-desktop` | `macos` plus AeroSpace (tiling), SketchyBar, Raycast and Shottr: a Hyprland-like desktop |
 
-On macOS, install Nix first (with flakes enabled), then run `./apply.sh macos` (or `macos-desktop`). Apps are copied to `~/Applications/Home Manager Apps` and fonts to `~/Library/Fonts/HomeManager`. The repo is expected at `~/dotfiles` (the Karabiner config is linked from there).
+On macOS, install Nix with the official multi-user installer, clone the repo to `~/dotfiles` (the Karabiner config is linked from there) and run `./apply.sh macos` (or `macos-desktop`). On macOS `apply.sh` runs `sudo darwin-rebuild switch`: [nix-darwin](https://github.com/nix-darwin/nix-darwin) (`darwin/configuration.nix`) manages the system level (Nix daemon, Touch ID for sudo, firewall, Karabiner's driver, power settings) and pulls in the home-manager profile, which keeps everything belonging to the user account. Apps are copied to `~/Applications/Home Manager Apps` and fonts to `~/Library/Fonts/HomeManager`. The profiles are also available as standalone `homeConfigurations` (without nix-darwin, and then without Karabiner).
 
 #### macOS keyboard
 Karabiner turns the MacBook keyboard into a PC-style layout (built-in keyboard only):
