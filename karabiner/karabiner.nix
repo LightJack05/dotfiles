@@ -1,15 +1,15 @@
-{ config, ... }:
+{ lib, ... }:
 
 {
-  # Karabiner-Elements itself (driver + daemons) is installed system-wide by
-  # nix-darwin (darwin/configuration.nix, services.karabiner-elements); this
-  # only deploys the config.
+  # Karabiner-Elements itself (driver + daemons) needs root and is installed by
+  # the nix-darwin config (darwin-config repo); this only deploys the config.
   #
-  # Karabiner wants to write into its config directory (keyboard type
-  # selection, automatic backups) and does not notice changes to a symlinked
-  # karabiner.json, so the whole directory is linked - out of store, straight
-  # to this repo. Changes made in the Karabiner GUI therefore show up as a git
-  # diff. Assumes the repo lives at ~/dotfiles.
-  xdg.configFile."karabiner".source =
-    config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/dotfiles/karabiner/config";
+  # Copied as a regular, writable file instead of symlinked: Karabiner doesn't
+  # notice changes to a symlinked karabiner.json and wants to write into its
+  # config directory. Changes made in the Karabiner GUI are overwritten on the
+  # next switch - edit karabiner/karabiner.json instead.
+  home.activation.installKarabinerConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    run mkdir -p "$HOME/.config/karabiner"
+    run install -m 644 ${./karabiner.json} "$HOME/.config/karabiner/karabiner.json"
+  '';
 }

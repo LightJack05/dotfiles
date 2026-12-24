@@ -51,12 +51,6 @@ let
 
     [ "$(${aerospace} list-windows --workspace "$ws" --count)" = 0 ] || exit 0
 
-    # Don't launch twice if the workspace is re-focused before the window shows up.
-    lock="''${TMPDIR:-/tmp}/aerospace-autolaunch-$ws"
-    now=$(date +%s)
-    if [ -f "$lock" ] && [ $((now - $(cat "$lock"))) -lt 10 ]; then exit 0; fi
-    echo "$now" > "$lock"
-
     eval "$cmd" >/dev/null 2>&1 &
   '';
 

@@ -13,10 +13,11 @@ The config is split into profiles, each building on the previous one:
 | `minimal`  | zsh, git and a few basic CLI tools |
 | `headless` | `minimal` plus tmux, nvim, ssh, snx and CLI/dev tooling |
 | `desktop`  | `headless` plus Hyprland, waybar, kitty, theming and GUI apps |
-| `macos`    | `headless` plus kitty, fonts, GUI apps, a Linux-style keyboard (Karabiner + `us_custom` layout), LinearMouse and macOS defaults; stock macOS window manager |
+| `macos-minimal` | `headless` plus kitty, GUI apps and fonts; changes nothing about macOS itself |
+| `macos`    | `macos-minimal` plus a Linux-style keyboard (Karabiner + `us_custom` layout), LinearMouse and macOS defaults; stock macOS window manager |
 | `macos-desktop` | `macos` plus AeroSpace (tiling), SketchyBar, Raycast and Shottr: a Hyprland-like desktop |
 
-On macOS, install Nix with the official multi-user installer, clone the repo to `~/dotfiles` (the Karabiner config is linked from there) and run `./apply.sh macos` (or `macos-desktop`). On macOS `apply.sh` runs `sudo darwin-rebuild switch`: [nix-darwin](https://github.com/nix-darwin/nix-darwin) (`darwin/configuration.nix`) manages the system level (Nix daemon, Touch ID for sudo, firewall, Karabiner's driver, power settings) and pulls in the home-manager profile, which keeps everything belonging to the user account. Apps are copied to `~/Applications/Home Manager Apps` and fonts to `~/Library/Fonts/HomeManager`. The profiles are also available as standalone `homeConfigurations` (without nix-darwin, and then without Karabiner).
+On a Mac, the `macos` and `macos-desktop` profiles are meant to be applied through [darwin-config](https://github.com/LightJack05/darwin-config), a separate nix-darwin flake that imports them from this repo (`homeModules`) and adds the system level (Nix daemon, Touch ID for sudo, firewall, Karabiner's driver). All macOS profiles also work standalone with `./apply.sh <profile>`, but without nix-darwin Karabiner's driver isn't installed. Apps are copied to `~/Applications/Home Manager Apps` and fonts to `~/Library/Fonts/HomeManager`.
 
 #### macOS keyboard
 Karabiner turns the MacBook keyboard into a PC-style layout (built-in keyboard only):
@@ -29,7 +30,7 @@ Karabiner turns the MacBook keyboard into a PC-style layout (built-in keyboard o
 | Left Command | Option (Alt) |
 | Right Command | Option (AltGr, for ä/ö/ü/ß/€ via the `US Custom` layout) |
 
-`keyboard-layout/us_custom.keylayout` is generated from the same definition as the xkb layout: `python3 keyboard-layout/generate.py > keyboard-layout/us_custom.keylayout`.
+`keyboard-layout/us_custom.keylayout` is the macOS counterpart of the xkb `us_custom` layout. The Karabiner config (`karabiner/karabiner.json`) is copied into place on every switch, so make changes there rather than in the Karabiner GUI.
 
 #### macOS desktop keybindings (AeroSpace)
 Mirrors the Hyprland bindings with WM in place of SUPER. Because WM already includes Ctrl and Option, focusing a neighbouring window is **WM+Shift+hjkl/arrows** (instead of SUPER+CTRL), and workspaces 21-40 are reached through the WORKSPACE/MOVE modes (WM+w / WM+m, then Alt+number). Screenshot is WM+p. Raycast's launcher, clipboard history and emoji hotkeys (WM+Space, WM+v, WM+.) are set inside Raycast.
