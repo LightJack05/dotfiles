@@ -10,7 +10,6 @@ in
   # Env vars (shell-agnostic; exported via hm-session-vars.sh).
   home.sessionVariables = {
     ANDROID_HOME = androidHome;
-    MAKEFLAGS = "-j32";
     NIXPKGS_ALLOW_UNFREE = "1";
   }
   // lib.optionalAttrs isLinux {
@@ -28,6 +27,13 @@ in
 
   programs.zsh = {
     enable = true;
+
+    # Parallel make jobs = number of online CPUs. Computed at shell startup
+    # (not build time) so it matches whatever machine this runs on. `getconf`
+    # works on both Linux and macOS (macOS has no `nproc` without coreutils).
+    envExtra = ''
+      export MAKEFLAGS="-j$(getconf _NPROCESSORS_ONLN)"
+    '';
 
     # grml runs its own compinit, so we don't let home-manager also run one.
     enableCompletion = false;
