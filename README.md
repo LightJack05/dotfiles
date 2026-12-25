@@ -26,7 +26,8 @@ Karabiner turns the MacBook keyboard into a PC-style layout (built-in keyboard o
 |---|---|
 | fn | Command (copy/paste etc., like Ctrl on Linux); a real **Ctrl inside kitty** |
 | Control | fn |
-| Option, Caps Lock | window-manager modifier (Ctrl+Option+Command, "WM") |
+| Option | Control (everywhere) |
+| Caps Lock | window-manager modifier (Ctrl+Option+Command, "WM"), like `caps:super` on Linux |
 | Left Command | Option (Alt) |
 | Right Command | Option (AltGr, for ä/ö/ü/ß/€ via the `US Custom` layout) |
 
