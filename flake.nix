@@ -123,12 +123,16 @@
             homeModules.desktop = mkHomeModule ./profiles/desktop.nix;
             homeModules.headless = mkHomeModule ./profiles/headless.nix;
             homeModules.minimal = mkHomeModule ./profiles/minimal.nix;
+            homeModules.macos-minimal = mkHomeModule ./profiles/macos-minimal.nix;
             homeModules.macos = mkHomeModule ./profiles/macos.nix;
+            homeModules.macos-desktop = mkHomeModule ./profiles/macos-desktop.nix;
 
             homeConfigurations.desktop = mkHomeConfig ./profiles/desktop.nix;
             homeConfigurations.headless = mkHomeConfig ./profiles/headless.nix;
             homeConfigurations.minimal = mkHomeConfig ./profiles/minimal.nix;
+            homeConfigurations.macos-minimal = mkHomeConfig ./profiles/macos-minimal.nix;
             homeConfigurations.macos = mkHomeConfig ./profiles/macos.nix;
+            homeConfigurations.macos-desktop = mkHomeConfig ./profiles/macos-desktop.nix;
         };
 
 }

@@ -1,13 +1,14 @@
 { pkgs, ... }:
 
 {
-  # macOS (nix-darwin-less, standalone home-manager) profile: everything from
-  # `headless` plus the parts of `desktop` that work on macOS. The Wayland
-  # desktop (Hyprland, waybar, wofi, swaync, hyprmonitormanager), GTK/Qt
-  # theming and xdg mime-apps are Linux-only and therefore left out.
+  # `macos-minimal` plus the macOS configuration: a Linux-style keyboard
+  # (Karabiner + the us_custom layout), LinearMouse and macOS defaults. Keeps
+  # the stock macOS window manager.
   imports = [
-    ./headless.nix
-    ../kitty/kitty.nix
-    ../packages/macos.nix
+    ./macos-minimal.nix
+    ../karabiner/karabiner.nix
+    ../keyboard-layout/keyboard-layout.nix
+    ../linearmouse/linearmouse.nix
+    ../macos-defaults/base.nix
   ];
 }
