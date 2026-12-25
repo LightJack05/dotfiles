@@ -3,8 +3,8 @@
 # AeroSpace port of the Hyprland setup (hypr/keymaps*, hypr/workspace-rules.lua).
 #
 # The window-manager modifier ("WM" below) is Ctrl+Option+Command. Karabiner
-# (karabiner/config/karabiner.json) sends it from the Option key and from Caps
-# Lock, so it plays the role of SUPER. Because WM already contains Ctrl and
+# (karabiner/karabiner.json) sends it from Caps Lock, which plays the role of
+# SUPER like on Linux (caps:super). Because WM already contains Ctrl and
 # Option, the Hyprland SUPER+CTRL / SUPER+ALT combos can't exist on top of it:
 #   - focus left/right/up/down moved from SUPER+CTRL+hjkl to WM+SHIFT+hjkl
 #   - workspaces 21-40 (SUPER+ALT+n) are reachable through the WORKSPACE and

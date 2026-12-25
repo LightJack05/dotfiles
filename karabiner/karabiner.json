@@ -108,7 +108,7 @@
                         ]
                     },
                     {
-                        "description": "Option key -> window-manager modifier (Ctrl+Option+Command)",
+                        "description": "Option key -> Control",
                         "manipulators": [
                             {
                                 "type": "basic",
@@ -122,11 +122,7 @@
                                 },
                                 "to": [
                                     {
-                                        "key_code": "left_control",
-                                        "modifiers": [
-                                            "left_option",
-                                            "left_command"
-                                        ]
+                                        "key_code": "left_control"
                                     }
                                 ],
                                 "conditions": [
