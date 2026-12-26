@@ -1,7 +1,6 @@
 { ... }:
 
 {
-  # The Hyprland desktop session. Profiles import only this file.
   imports = [
     ./session/session.nix # shared service policy, nm-applet
     ./hypr/hypr.nix

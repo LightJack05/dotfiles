@@ -30,14 +30,12 @@ require("ibl").setup {
       enabled = true,
       show_start = true,
       show_end = true,
-      highlight = { "IblScope" }, -- single highlight for everything
+      highlight = { "IblScope" },
     },
 
 }
 
--- Animation for scope highlight (like LazyVim)
 local hooks = require("ibl.hooks")
 hooks.register(hooks.type.HIGHLIGHT_SETUP, function()
-  -- Define fade animation colors (adjust to taste)
   vim.api.nvim_set_hl(0, "IblScope", { fg = "#fab387", nocombine = true })
 end)

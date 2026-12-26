@@ -1,8 +1,7 @@
 { pkgs, lib, ... }:
 
-# SketchyBar, laid out like waybar/config: workspaces left, the current
+# SketchyBar, laid out like linux/desktop/waybar: workspaces left, the current
 # AeroSpace mode (hypr submap) in the center, volume/battery/time/date right.
-# Colors follow waybar/style.css.
 let
   aerospace = "${pkgs.aerospace}/bin/aerospace";
 

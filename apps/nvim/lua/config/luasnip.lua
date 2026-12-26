@@ -59,6 +59,5 @@ ls.add_snippets("go", {
   ),
 })
 
--- Keymap
 vim.keymap.set({ "n", "i", "s" }, "<C-L>", function() require("luasnip").jump(1) end, { silent = true })
 vim.keymap.set({ "n", "i", "s" }, "<C-H>", function() require("luasnip").jump(-1) end, { silent = true })

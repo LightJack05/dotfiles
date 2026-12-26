@@ -1,9 +1,7 @@
 local dap, dapui = require("dap"), require("dapui")
 dapui.setup()
 
--- Adapters + configurations for Python, C#, Go, C.
--- Adapters are resolved from PATH (provided by the project's dev shell),
--- matching how the LSP servers are handled.
+-- Adapters are resolved from PATH (the project's dev shell).
 dap.adapters.python = function(cb, config)
   if config.request == "attach" then
     local port = (config.connect or config).port
@@ -41,8 +39,6 @@ dap.configurations.c = {
 
 dap.listeners.before.attach.dapui_config = function() require("nvim-tree.api").tree.close(); dapui.open() end
 dap.listeners.before.launch.dapui_config = function() require("nvim-tree.api").tree.close(); dapui.open() end
-
--- Keymaps
 
 vim.keymap.set("n", "<leader>dr", dap.continue)
 vim.keymap.set("n", "<leader>ds", dap.step_over)

@@ -8,7 +8,7 @@
 }
 
 window#waybar {
-	background-color: transparent; /* Optional: use #1e1e2e for solid */
+	background-color: transparent;
 }
 
 /* Each module */
@@ -35,10 +35,10 @@ window#waybar {
 	border-radius:7px;
 	margin: 1px 1px;
 	padding: 2px 12px;
-	color: #eaeef9; /* text */
+	color: #eaeef9;
 	font-family: Material Design Icons, Roboto;
 	font-weight: bold;
-    background-color: rgba(20,20,20,0.5); /* base */
+    background-color: rgba(20,20,20,0.5);
 	font-size: 12px;
     border: 0px solid rgba(60,60,60,0.8);
 }
@@ -72,26 +72,26 @@ window#waybar {
 }
 
 #workspaces button:hover {
-	color: #89b4fa; /* base */
-	background-color: rgba(50,50,50,1); /* subtext1 */
+	color: #89b4fa;
+	background-color: rgba(50,50,50,1);
 }
 
 #workspaces button.urgent {
-	background-color: #f38ba8; /* red */
+	background-color: #f38ba8;
 }
 
 @keyframes switchFrom {
 	to {
         padding-top: 5px;
-	    background-color: transparent; /* surface0 with transparency */
+	    background-color: transparent;
 	}
 }
 
 @keyframes switchTo {
 	to {
         padding-top: 5px;
-		background-color: rgba(0, 150, 255, 0.3); /* blue */
-		color: #eaeef9; /* base */
+		background-color: rgba(0, 150, 255, 0.3);
+		color: #eaeef9;
 		padding-left: 13px;
 		padding-right: 13px;
 	}
@@ -112,13 +112,13 @@ window#waybar {
 
 @keyframes blink {
 	to {
-		background-color: #cba6f7; /* mauve */
-		color: #1e1e2e; /* base */
+		background-color: #cba6f7;
+		color: #1e1e2e;
 	}
 }
 
 #battery.warning {
-	background-color: #fab387; /* peach */
+	background-color: #fab387;
 	color: #1e1e2e;
 }
 
@@ -133,35 +133,34 @@ window#waybar {
 }
 
 #battery.charging {
-	background-color: #a6e3a1; /* green */
+	background-color: #a6e3a1;
 	animation-name: none;
 	color: #1e1e2e;
 }
 
-/* Submaps */
 #submap {
 	font-size: 13px;
     padding-top: 5px;
 }
 
 #submap.NORMAL {
-	color: #89b4fa; /* blue */
+	color: #89b4fa;
 }
 
 #submap.OP-PENDING {
-	color: #f38ba8; /* red */
+	color: #f38ba8;
 }
 
 #submap.RESIZE {
-	color: #a6e3a1; /* green */
+	color: #a6e3a1;
 }
 
 #submap.MOVE {
-	color: #94e2d5; /* teal */
+	color: #94e2d5;
 }
 
 #submap.WORKSPACE {
-	color: #f5c2e7; /* pink */
+	color: #f5c2e7;
 }
 
 #submap.CONFIG,

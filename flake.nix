@@ -64,7 +64,6 @@
             system = builtins.currentSystem;
             pkgs = inputs.nixpkgs.legacyPackages.${system};
 
-            # Packaged helper scripts (each a standalone flake input above).
             tmuxScripts = {
                 git-finder = inputs.tmux-git-finder.packages.${system}.default;
                 sessionizer = inputs.tmux-sessionizer.packages.${system}.default;
@@ -73,13 +72,10 @@
                 git-cloner = inputs.tmux-git-cloner.packages.${system}.default;
             };
 
-            # snx: packaged from its own flake input (not in nixpkgs).
             snx = inputs.snx.packages.${system}.default;
 
-            # Butze
             butze = inputs.butze.packages.${system}.butze;
 
-            # hyprmonitormanager: packaged from its own flake input (not in nixpkgs).
             hyprmonitormanager = inputs.hyprmonitormanager.packages.${system}.default;
 
             mkHomeConfig =

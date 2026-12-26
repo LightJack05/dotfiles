@@ -1,20 +1,11 @@
 { pkgs, lib, ... }:
 
 let
-  # LSP servers, configured through nixvim's native `lsp.servers` module (which
-  # wraps neovim's builtin `vim.lsp.config` / `vim.lsp.enable` API).
-  #
-  # The value of each entry is the server's `vim.lsp.config` table; an empty set
-  # means nvim-lspconfig's shipped defaults are enough. No server is installed
-  # by nixvim itself (`package = null` below) — the binary is looked up on PATH,
-  # so a server is only activated when it is provided globally (see
-  # `home.packages`) or by the dev shell nvim was launched in.
+  # Each value is the server's `vim.lsp.config` table; {} means nvim-lspconfig's
+  # defaults. Servers are looked up on PATH (home.packages below or a dev shell).
   lspServers = {
-    # Ansible. Attaches to the `yaml.ansible` filetype only, which neovim does
-    # not set on its own — lua/config/ansible.lua handles that detection.
-    # Roles are frequently edited standalone, without an `ansible.cfg` or
-    # `.ansible-lint` anywhere above them, so fall back to the repo root; the
-    # nested lists express priority (closest ansible marker beats `.git`).
+    # The filetype is detected in lua/config/ansible.lua. Roles are often edited
+    # standalone, so fall back to the repo root; nested lists express priority.
     ansiblels.root_markers = [
       [
         "ansible.cfg"
@@ -36,13 +27,11 @@ let
     texlab = { };
     ts_ls = { };
 
-    # LTEX
     ltex = {
       cmd_env.JAVA_OPTS = "-Djdk.xml.totalEntitySizeLimit=0";
       settings.ltex.language = "en-US";
     };
 
-    # YAML
     yamlls.settings.yaml.schemaStore.enable = true;
 
     # Go, for e2e tests in Kubebuilder
@@ -54,12 +43,9 @@ let
       };
     };
 
-    # Nix (lspconfig server name is `nil_ls`). Format with `nixfmt` from PATH
-    # (installed globally via home.packages, below).
     nil_ls.settings."nil".formatting.command = [ "nixfmt" "--indent" "4" ];
   };
 
-  # The same server names as a Lua list literal, for the activation guard below.
   lspServerNamesLua = "{ ${lib.concatMapStringsSep ", " (n: ''"${n}"'') (builtins.attrNames lspServers)} }";
 in
 
@@ -67,9 +53,7 @@ in
   programs.nixvim = {
     enable = true;
 
-    # Reuse home-manager's own nixpkgs instance instead of letting nixvim build
-    # a second one from its pinned source. Keeps a single, consistent nixpkgs
-    # and silences nixvim's "inputs pin Nixpkgs to ..." follows warning.
+    # Use home-manager's nixpkgs instead of nixvim's pinned one.
     nixpkgs.pkgs = pkgs;
 
     globals = {
@@ -77,13 +61,10 @@ in
       maplocalleader = "\\";
     };
 
-    # Plugins
     extraPlugins = with pkgs.vimPlugins; [
-      # Fuzzy finder
       telescope-nvim
       plenary-nvim
 
-      # Editing / UI
       undotree
       nvim-tree-lua
       nvim-web-devicons
@@ -92,36 +73,28 @@ in
       mini-nvim # provides mini.indentscope
       neogen
 
-      # Completion + snippets
       nvim-cmp
       cmp-nvim-lsp
       cmp_luasnip
       luasnip
       friendly-snippets
 
-      # Debugging
       nvim-dap
       nvim-dap-ui
       nvim-nio
     ];
 
-    # nvim-lspconfig is installed purely for the *default* configs it ships for
-    # `vim.lsp.config` (cmd, filetypes, root markers). It performs no setup of
-    # its own; enabling and configuring servers happens via `lsp.servers` below.
+    # Only for its default server configs; `lsp.servers` below does the setup.
     plugins.lspconfig.enable = true;
 
     lsp.servers = lib.mapAttrs (_: serverConfig: {
       enable = true;
-      package = null; # resolve the binary from PATH, don't pull it into the closure
+      package = null;
       activate = false; # `vim.lsp.enable()` is called by the guard below instead
       config = serverConfig;
     }) lspServers;
 
-    # Activate LSP servers, but only those whose binary is actually available on
-    # PATH — i.e. provided globally or by the dev shell nvim was launched in.
-    # The command is read from nvim-lspconfig's own config, so no binary names
-    # need to be hardcoded here. Open a Go file inside a shell that provides
-    # `gopls` and it attaches; elsewhere it stays quiet.
+    # Enable only the servers whose binary is on PATH.
     lsp.luaConfig.post = ''
       for _, name in ipairs(${lspServerNamesLua}) do
         local ok, cfg = pcall(function() return vim.lsp.config[name] end)
@@ -157,11 +130,10 @@ in
     '';
   };
 
-  # Global LSPs
   home.packages = with pkgs; [
     ripgrep # for telescope
     nil
-    nixfmt # nix formatter (`nixfmt`); nixfmt-rfc-style is now an alias for this
+    nixfmt
     lua-language-server
     bash-language-server
   ];

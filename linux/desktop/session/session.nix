@@ -1,13 +1,8 @@
 { lib, ... }:
 
 {
-  # Background parts of the desktop run as systemd user services bound to
-  # graphical-session.target, which Hyprland starts (after importing its
-  # environment) and stops itself. Each service is declared in its app's module;
-  # this file holds what they share.
-  #
-  #   journalctl --user -u waybar        logs of one service
-  #   systemctl --user restart waybar    restart it
+  # Shared settings of the session services, which are declared in their own
+  # modules. Hyprland starts and stops graphical-session.target itself.
   #
   # The polkit agent and xdg-desktop-portal-hyprland come from the OS, because
   # they need system integration.

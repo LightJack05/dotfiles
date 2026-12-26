@@ -1,4 +1,3 @@
--- Telescope
 local tb = require("telescope.builtin")
 vim.keymap.set("n", "<leader><leader>", tb.find_files)
 vim.keymap.set("n", "<leader>ff", tb.find_files)

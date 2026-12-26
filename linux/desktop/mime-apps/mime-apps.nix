@@ -1,7 +1,6 @@
 { pkgs, config, ... }:
 
 {
-  # Default applications, deployed verbatim.
   xdg.configFile."mime-apps.list".source = ./mime-apps.list;
 
   # Default apps that no other module provides (firefox and thunar come from

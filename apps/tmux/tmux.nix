@@ -1,10 +1,8 @@
 { pkgs, tmuxScripts, ... }:
 
 let
-  # Keep tmux.conf as the single, human-readable source of truth (still a plain
-  # tmux config). At build time we only rewrite the hard-coded ~/bin/<script>/
-  # prefixes to the nix store paths of the packaged helper scripts, so the
-  # deployed config points at the versioned nix packages instead of loose files.
+  # tmux.conf calls the helper scripts as ~/bin/<script>/; point those at the
+  # packages.
   tmuxConf = builtins.replaceStrings
     [
       "~/bin/tmux-sessionizer/"

@@ -1,9 +1,6 @@
 { pkgs, ... }:
 
 let
-  # ── Theme selection ─────────────────────────────────────────────────────────
-  # Everything below is driven from these five values. To switch themes later,
-  # change them here (and point colorScheme at a different *.colors file for Qt).
   gtkTheme = {
     name = "Breeze-Dark";
     package = pkgs.kdePackages.breeze-gtk;
@@ -20,11 +17,8 @@ let
     size = 11;
   };
 
-  # kdeglobals drives KDE/KF6 apps (Dolphin, etc). On a non-Plasma system these
-  # apps read their color *palette* straight from kdeglobals — naming a scheme is
-  # not enough, which is why Dolphin used to open light. So we build kdeglobals
-  # from the upstream Breeze-Dark color scheme (never hand-maintaining the
-  # palette) and inject the widget style, icon theme and fonts on top.
+  # Outside Plasma, KDE apps read their palette from kdeglobals, so build it from
+  # the upstream color scheme and add the widget style, fonts and icons.
   fontSpec = family: "${family},${toString font.size},-1,5,50,0,0,0,0,0";
   kdeglobals = pkgs.runCommandLocal "kdeglobals" { } ''
     cp ${colorScheme} "$out"
@@ -39,9 +33,6 @@ let
   '';
 in
 {
-  # ── GTK 2/3/4 ───────────────────────────────────────────────────────────────
-  # gtk.theme propagates to GTK3 and GTK4; for GTK4 home-manager also generates
-  # ~/.config/gtk-4.0/gtk.css importing the theme (GTK4 otherwise ignores it).
   gtk = {
     enable = true;
     theme = gtkTheme;
@@ -76,10 +67,6 @@ in
     accent-color = "purple";
   };
 
-  # ── Qt 5/6 + KDE apps ───────────────────────────────────────────────────────
-  # platformTheme "kde" => QT_QPA_PLATFORMTHEME=kde (+ kio/plasma-integration),
-  # style "breeze" => QT_STYLE_OVERRIDE=breeze (+ breeze packages). Together with
-  # kdeglobals below this themes Qt5, Qt6 and KDE apps uniformly — no qt5ct/qt6ct.
   qt = {
     enable = true;
     platformTheme.name = "kde";
@@ -88,7 +75,6 @@ in
 
   xdg.configFile."kdeglobals".source = kdeglobals;
 
-  # ── Fonts ───────────────────────────────────────────────────────────────────
   fonts.fontconfig.enable = true;
   home.packages = with pkgs; [
     adwaita-fonts # Adwaita Sans / Mono — GTK + Qt UI font

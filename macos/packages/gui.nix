@@ -9,7 +9,6 @@
   # casks or upstream .dmg if needed): gimp, krita, obs-studio, tor-browser,
   # okular, openrgb.
   home.packages = with pkgs; [
-    # Apps
     firefox
     google-chrome
     antigravity-ide

@@ -8,7 +8,7 @@
 let
   configsDir = ./configs;
 
-  # Recursively collect every tracked file under ./configs as a relative path.
+  # All files under ./configs, as relative paths.
   collect =
     dir: prefix:
     lib.concatLists (
@@ -24,18 +24,8 @@ let
   files = collect configsDir "";
 in
 {
-  # hyprmonitormanager's per-monitor-combo configs (keyed by a hash of the
-  # connected displays). They're reused across machines, so we track them in this
-  # repo and symlink each file into place — deployed everywhere automatically, no
-  # copying needed to "adopt" a config on a new device.
-  #
-  # Individual files are symlinked (not the whole configs dir) so the directory
-  # stays writable: when hyprmonitormanager generates a config for a NEW monitor
-  # combo it lands in ~/.config/hyprmonitormanager/configs/<newhash>/ alongside
-  # these symlinks. To share/persist a new one, copy that dir into this repo.
-  # (Existing tracked configs are read-only symlinks; edit them here, not at
-  # runtime.)
-  #
+  # Linked one by one so the directory stays writable: configs for new monitor
+  # combinations are generated there. Copy them to ./configs to share them.
   xdg.configFile = lib.listToAttrs (
     map (rel: {
       name = "hyprmonitormanager/configs/${rel}";
@@ -43,13 +33,11 @@ in
     }) files
   );
 
-  # The daemon/binary comes from its own flake input (passed via extraSpecialArgs).
   home.packages = [
     hyprmonitormanager
     pkgs.nwg-displays
   ];
 
-  # Session service (restart policy: linux/desktop/session/session.nix).
   systemd.user.services.hyprmonitormanager = {
     Unit = {
       Description = "Monitor configuration manager for Hyprland";

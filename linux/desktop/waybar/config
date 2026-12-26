@@ -1,21 +1,8 @@
-// =============================================================================
-//
-// Waybar configuration
-//
-// Configuration reference: https://github.com/Alexays/Waybar/wiki/Configuration
-//
-// =============================================================================
-
 {
-    // -------------------------------------------------------------------------
-    // Global configuration
-    // -------------------------------------------------------------------------
-
     "layer": "top",
 
     "position": "top",
 
-    // If height property would be not present, it'd be calculated dynamically
     "height": 30,
 
     "modules-left": [
@@ -23,7 +10,6 @@
     ],
     "modules-center": [
     	"hyprland/submap"
-        //"hyprland/window"
     ],
     "modules-right": [
         "tray",
@@ -35,11 +21,6 @@
         "clock#time",
         "clock#date",
     ],
-
-
-    // -------------------------------------------------------------------------
-    // Modules
-    // -------------------------------------------------------------------------
 
     "hyprland/workspaces":{
     	"active-only" : false
@@ -64,7 +45,6 @@
         ],
         "tooltip": true
     },
-
 
     "clock#time": {
         "interval": 1,
@@ -141,9 +121,8 @@
     },
 
     "bluetooth": {
-	    // "controller": "controller1", // specify the alias of the controller if there are more than 1 on the system
 	    "format": " {status}",
-	    "format-disabled": " off", // an empty format will hide the module
+	    "format-disabled": " off",
 	    "format-connected": " {num_connections}",
 	    "on-click": "blueman-manager"
     },
