@@ -9,9 +9,14 @@ Item {
     property PopoutState popouts
     // File name in popouts/, without the extension.
     property string popout: ""
+    readonly property string popoutKey: popout
+    readonly property var payload: null
+    // Bleeds into the background from the left.
+    property color tint: "transparent"
     default property alias content: row.data
 
     signal clicked
+    signal rightClicked
     // One mouse wheel notch is 1; touchpads send fractions.
     signal scrolled(steps: real)
 
@@ -23,6 +28,23 @@ Item {
     Component.onCompleted: {
         if (popout)
             popouts.register(root);
+    }
+    onVisibleChanged: {
+        if (!visible && popout)
+            popouts.forget(root);
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        anchors.topMargin: 4
+        anchors.bottomMargin: 4
+        radius: Theme.radiusSmall
+        visible: root.tint.a > 0
+        gradient: Gradient {
+            orientation: Gradient.Horizontal
+            GradientStop { position: 0; color: Qt.alpha(root.tint, 0.45) }
+            GradientStop { position: 1; color: Qt.alpha(root.tint, 0.08) }
+        }
     }
 
     Rectangle {
@@ -64,6 +86,11 @@ Item {
                 root.popouts.toggle(root);
             root.clicked();
         }
+    }
+
+    TapHandler {
+        acceptedButtons: Qt.RightButton
+        onTapped: root.rightClicked()
     }
 
     WheelHandler {

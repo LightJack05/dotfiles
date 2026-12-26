@@ -20,7 +20,7 @@ Item {
     readonly property real minX: Theme.border
     readonly property real maxX: screenWidth - Theme.border
 
-    readonly property real moduleCenter: popouts.anchor ? popouts.anchor.mapToItem(null, popouts.anchor.width / 2, 0).x : 0
+    readonly property real moduleCenter: popouts.center
     readonly property bool attachLeft: moduleCenter - contentWidth / 2 < minX + 2 * Theme.radius
     readonly property bool attachRight: moduleCenter + contentWidth / 2 > maxX - 2 * Theme.radius
 
@@ -49,11 +49,15 @@ Item {
             switched = false;
             return;
         }
-        if (front.name === popouts.current)
+        if (front.key === popouts.key)
             return;
         const back = front;
         const next = front === first ? second : first;
         switched = visible;
+        // Load anew, also when it still holds the same kind of popout.
+        next.name = "";
+        next.key = popouts.key;
+        next.payload = popouts.payload;
         next.name = popouts.current;
         front = next;
         next.waits = switched;
@@ -67,6 +71,7 @@ Item {
             // Start fresh next time.
             first.shown = second.shown = false;
             first.name = second.name = "";
+            first.key = second.key = "";
         }
     }
 
@@ -74,7 +79,7 @@ Item {
         target: root.popouts
 
         function onOpenChanged(): void { root.sync(); }
-        function onCurrentChanged(): void { root.sync(); }
+        function onKeyChanged(): void { root.sync(); }
     }
 
     Behavior on leftEdge {
@@ -99,12 +104,14 @@ Item {
 
     PopoutContent {
         id: first
+        popouts: root.popouts
         x: (root.width - width) / 2
         y: root.switched ? Theme.padding : root.height - height - Theme.padding
     }
 
     PopoutContent {
         id: second
+        popouts: root.popouts
         x: (root.width - width) / 2
         y: root.switched ? Theme.padding : root.height - height - Theme.padding
     }

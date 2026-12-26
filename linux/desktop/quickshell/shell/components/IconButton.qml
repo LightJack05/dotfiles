@@ -5,13 +5,16 @@ Rectangle {
     id: root
 
     property alias code: icon.code
+    property color fill: "transparent"
+    property alias iconColor: icon.color
 
     signal clicked
 
     implicitWidth: 28
     implicitHeight: 28
     radius: Theme.radiusSmall
-    color: hover.hovered ? Theme.hover : "transparent"
+    color: fill.a > 0 ? (hover.hovered ? Qt.lighter(fill, 1.15) : fill) : hover.hovered ? Theme.hover : "transparent"
+    opacity: enabled ? 1 : 0.35
 
     Behavior on color {
         ColorAnimation { duration: Theme.quick }

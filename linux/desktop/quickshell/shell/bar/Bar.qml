@@ -2,7 +2,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Bluetooth
 import Quickshell.Networking
-import Quickshell.Services.Mpris
 import Quickshell.Services.UPower
 import qs.components
 import qs.config
@@ -21,13 +20,16 @@ Item {
         anchors.leftMargin: Theme.border
         height: parent.height
         screen: root.screen
+        popouts: root.popouts
     }
 
     ModeIndicator {
+        id: mode
         anchors.centerIn: parent
     }
 
     Row {
+        id: right
         anchors.right: parent.right
         anchors.rightMargin: Theme.border
         height: parent.height
@@ -40,28 +42,41 @@ Item {
         Module {
             id: music
 
-            readonly property MprisPlayer player: Mpris.players.values.find(p => p.isPlaying) ?? null
+            // Room for the title between the mode and the other modules.
+            readonly property real room: {
+                let others = 0;
+                for (const module of right.children) {
+                    if (module !== music && module.visible)
+                        others += module.width;
+                }
+                return (root.width - mode.width) / 2 - others - 70;
+            }
 
-            visible: player !== null
-            onClicked: player?.togglePlaying()
+            visible: Players.visible
+            popouts: root.popouts
+            popout: "Music"
+            tint: Players.tint
 
-            Icon { height: parent.height; code: 0xf075a; color: Theme.purple }
+            Icon { height: parent.height; code: Players.playing ? 0xf075a : 0xf03e4; color: Players.tint }
             Label {
                 height: parent.height
-                width: Math.min(implicitWidth, 180)
+                visible: music.room > 40
+                width: Math.min(implicitWidth, 180, music.room)
                 elide: Text.ElideRight
-                text: music.player?.trackTitle ?? ""
+                text: Players.player?.trackTitle ?? ""
             }
         }
 
         Module {
             visible: Audio.available
-            onClicked: Apps.run("pavucontrol")
+            popouts: root.popouts
+            popout: "Sound"
+            onRightClicked: Audio.toggleMute()
             onScrolled: steps => Audio.change(steps * 0.05)
 
             Icon {
                 height: parent.height
-                code: Audio.muted ? 0xf0581 : Audio.volume > 0.6 ? 0xf057e : Audio.volume > 0.2 ? 0xf0580 : 0xf057f
+                code: Audio.icon
                 color: Audio.muted ? Theme.red : Theme.text
             }
             Label { height: parent.height; text: `${Math.round(Audio.volume * 100)}%` }
@@ -74,6 +89,9 @@ Item {
             readonly property bool wired: devices.some(d => d.type === DeviceType.Wired)
             readonly property var wifi: devices.find(d => d.type === DeviceType.Wifi)?.networks.values.find(n => n.connected) ?? null
 
+            popouts: root.popouts
+            popout: "Networks"
+
             Icon {
                 height: parent.height
                 code: {
@@ -85,28 +103,40 @@ Item {
                 }
                 color: network.wired || network.wifi ? Theme.text : Theme.textDim
             }
+            Icon {
+                height: parent.height
+                visible: Vpn.active
+                font.pixelSize: 14
+                code: 0xf099d
+                color: Theme.green
+            }
         }
 
         Module {
+            id: bluetooth
+
             readonly property int connected: Bluetooth.devices.values.filter(d => d.connected).length
             readonly property bool on: Bluetooth.defaultAdapter?.enabled ?? false
 
             visible: Bluetooth.defaultAdapter !== null
-            onClicked: Apps.run("blueman-manager")
+            popouts: root.popouts
+            popout: "BluetoothDevices"
 
             Icon {
                 height: parent.height
-                code: !parent.parent.on ? 0xf00b2 : parent.parent.connected > 0 ? 0xf00b1 : 0xf00af
-                color: !parent.parent.on ? Theme.textDim : parent.parent.connected > 0 ? Theme.accent : Theme.text
+                code: !bluetooth.on ? 0xf00b2 : bluetooth.connected > 0 ? 0xf00b1 : 0xf00af
+                color: !bluetooth.on ? Theme.textDim : bluetooth.connected > 0 ? Theme.accent : Theme.text
             }
-            Label { height: parent.height; visible: parent.parent.connected > 0; text: parent.parent.connected }
+            Label { height: parent.height; visible: bluetooth.connected > 0; text: bluetooth.connected }
         }
 
         Module {
             visible: Brightness.available
+            popouts: root.popouts
+            popout: "Backlight"
             onScrolled: steps => Brightness.change(steps * 0.05)
 
-            Icon { height: parent.height; code: Brightness.value > 0.6 ? 0xf00e0 : Brightness.value > 0.25 ? 0xf00df : 0xf00de }
+            Icon { height: parent.height; code: Brightness.icon }
             Label { height: parent.height; text: `${Math.round(Brightness.value * 100)}%` }
         }
 

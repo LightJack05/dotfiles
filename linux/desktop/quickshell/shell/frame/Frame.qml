@@ -40,6 +40,7 @@ Scope {
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.namespace: "quickshell"
         WlrLayershell.layer: WlrLayer.Top
+        WlrLayershell.keyboardFocus: popouts.keyboard ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
         anchors {
             top: true

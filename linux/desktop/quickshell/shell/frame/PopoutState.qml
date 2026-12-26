@@ -5,10 +5,17 @@ import QtQuick
 QtObject {
     id: root
 
+    // File name in popouts/, a key telling several popouts of one kind apart,
+    // and the data they show.
     property string current: ""
-    property Item anchor: null
+    property string key: ""
+    property var payload: null
+    // Middle of the module the popout hangs from.
+    property real center: 0
     property bool open: false
     property bool pinned: false
+    // The popout has a text field, so it needs the keyboard.
+    property bool keyboard: false
     property bool popoutHovered: false
     property var modules: ({})
 
@@ -19,19 +26,37 @@ QtObject {
     }
 
     function show(module: Item): void {
-        anchor = module;
+        center = module.mapToItem(null, module.width / 2, 0).x;
         current = module.popout;
+        payload = module.payload;
+        key = module.popoutKey;
         open = true;
     }
 
     function close(): void {
         openTimer.stop();
         pinned = false;
+        keyboard = false;
         open = false;
     }
 
+    // For popouts: start or stop typing. Typing pins.
+    function type(active: bool): void {
+        keyboard = active;
+        if (active && open)
+            pinned = true;
+    }
+
+    // The module is going away.
+    function forget(module: Item): void {
+        if (hoveredModule === module)
+            hoveredModule = null;
+        if (open && key === module.popoutKey)
+            close();
+    }
+
     function toggle(module: Item): void {
-        if (open && pinned && current === module.popout) {
+        if (open && pinned && key === module.popoutKey) {
             close();
             return;
         }
@@ -59,7 +84,7 @@ QtObject {
         if (pinned)
             return;
         if (hoveredModule) {
-            if (!open || current !== hoveredModule.popout)
+            if (!open || key !== hoveredModule.popoutKey)
                 openTimer.restart();
         } else if (open && !popoutHovered) {
             closeTimer.restart();

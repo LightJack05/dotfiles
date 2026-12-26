@@ -4,6 +4,7 @@
 
 import Quickshell
 import qs.frame
+import qs.osd
 
 ShellRoot {
     Variants {
@@ -11,4 +12,6 @@ ShellRoot {
 
         Frame {}
     }
+
+    OsdWindow {}
 }

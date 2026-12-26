@@ -3,11 +3,13 @@ import Quickshell
 import Quickshell.Hyprland
 import qs.components
 import qs.config
+import qs.frame
 
 Item {
     id: root
 
     required property ShellScreen screen
+    required property PopoutState popouts
     readonly property HyprlandMonitor monitor: Hyprland.monitorFor(screen)
 
     property Item activeEntry: null
@@ -87,6 +89,10 @@ Item {
                 required property HyprlandWorkspace modelData
                 readonly property bool active: modelData.active
 
+                readonly property string popout: "Workspace"
+                readonly property string popoutKey: `Workspace:${modelData.id}`
+                readonly property var payload: modelData
+
                 function claim(): void {
                     if (active)
                         root.activeEntry = entry;
@@ -94,6 +100,7 @@ Item {
 
                 onActiveChanged: claim()
                 Component.onCompleted: claim()
+                Component.onDestruction: root.popouts.forget(entry)
 
                 width: label.implicitWidth + 24
                 height: root.height
@@ -124,6 +131,7 @@ Item {
 
                 HoverHandler {
                     id: hover
+                    onHoveredChanged: root.popouts.hover(entry, hovered)
                 }
 
                 TapHandler {

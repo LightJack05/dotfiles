@@ -11,17 +11,35 @@ Singleton {
     property bool available: false
     property real value: 0
 
-    function change(delta: real): void {
-        if (!available || setter.running)
+    readonly property int icon: value > 0.6 ? 0xf00e0 : value > 0.25 ? 0xf00df : 0xf00de
+
+    // Percentage still to be set, or -1.
+    property int pending: -1
+
+    function set(target: real): void {
+        if (!available)
             return;
         // Keep the screen readable at the lower end.
-        const target = Math.max(0.01, Math.min(1, value + delta));
-        setter.command = ["brightnessctl", "-q", "-c", "backlight", "set", Math.round(target * 100) + "%"];
+        pending = Math.max(1, Math.min(100, Math.round(target * 100)));
+        apply();
+    }
+
+    function change(delta: real): void {
+        set((pending >= 0 ? pending / 100 : value) + delta);
+    }
+
+    function apply(): void {
+        if (pending < 0 || setter.running)
+            return;
+        setter.command = ["brightnessctl", "-q", "-c", "backlight", "set", pending + "%"];
+        pending = -1;
         setter.running = true;
     }
 
     Process {
         id: setter
+        // Dragging asks faster than brightnessctl runs; only the latest counts.
+        onExited: root.apply()
     }
 
     Process {
