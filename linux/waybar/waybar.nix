@@ -7,6 +7,13 @@
     "waybar/style.css".source = ./style.css;
   };
 
-  # waybar is GPU-accelerated → nixGL-wrapped.
-  home.packages = [ (config.lib.nixGL.wrap pkgs.waybar) ];
+  # GUI apps are GPU-accelerated → nixGL-wrapped.
+  home.packages = map config.lib.nixGL.wrap (
+    with pkgs;
+    [
+      waybar
+      pavucontrol # volume on-click
+      blueman # blueman-manager: bluetooth on-click
+    ]
+  );
 }

@@ -25,6 +25,12 @@ in
     "${androidHome}/emulator"
   ];
 
+  # Tools the aliases below call.
+  home.packages = with pkgs; [
+    fastfetch # neofetch
+    lolcat # help
+  ];
+
   programs.zsh = {
     enable = true;
 

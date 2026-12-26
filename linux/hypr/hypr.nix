@@ -39,10 +39,14 @@ in
       # File manager (SUPER+E) + its thumbnailer
       thunar
       tumbler
+      firefox # SUPER+B + workspace autostart
+      easyeffects # audio effects (autostart)
     ]))
     ++ (with pkgs; [
       hypridle # idle daemon (autostart)
       cliphist # clipboard history (autostart + SUPER+V)
       wl-clipboard # wl-copy / wl-paste (clipboard + color picker)
+      brightnessctl # XF86MonBrightness keys
+      calf # effect plugins for easyeffects
     ]);
 }

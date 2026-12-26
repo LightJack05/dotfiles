@@ -93,7 +93,11 @@ in
   home.packages = with pkgs; [
     adwaita-fonts # Adwaita Sans / Mono — GTK + Qt UI font
     roboto # "Roboto" family — hyprlock labels
-    nerd-fonts.roboto-mono # "RobotoMono Nerd Font" — kitty + hyprlock
+    nerd-fonts.roboto-mono # "RobotoMono Nerd Font" — hyprlock (kitty.nix lists it too)
+    noto-fonts # broad script + emoji coverage
+    noto-fonts-cjk-sans
+    noto-fonts-cjk-serif
+    noto-fonts-color-emoji
     nerd-fonts.symbols-only # "Symbols Nerd Font" — icon-glyph fallback (waybar etc.)
   ];
 }

@@ -23,9 +23,7 @@
     android-tools
     cowsay
 
-    # Fonts (linux/theme/theme.nix is Linux-only, so kitty's font is pulled in here)
-    nerd-fonts.roboto-mono # "RobotoMono Nerd Font" — kitty
-    nerd-fonts.symbols-only
+    # Fonts (on Linux these come from linux/theme/theme.nix)
     noto-fonts
     noto-fonts-cjk-sans
     noto-fonts-cjk-serif
