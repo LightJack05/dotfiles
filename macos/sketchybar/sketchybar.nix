@@ -6,7 +6,7 @@
 let
   aerospace = "${pkgs.aerospace}/bin/aerospace";
 
-  # Every workspace AeroSpace knows about (see aerospace/aerospace.nix).
+  # Every workspace AeroSpace knows about (see macos/aerospace/aerospace.nix).
   workspaces = map toString (lib.range 1 40) ++ [ "S" ];
 
   colors = {

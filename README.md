@@ -5,6 +5,18 @@ Hey, this is a my dotfiles repository. It contains configs I use every day.
 ## How to install this
 You need home manager on your system, and then you can run the `./apply.sh` script to execute home manager and apply this config.
 
+### Layout
+| Directory | Contents |
+|-----------|----------|
+| `profiles/` | Entry points that combine the modules below |
+| `apps/` | Apps configured the same way on Linux and macOS (zsh, nvim, tmux, kitty, ...) |
+| `linux/` | Linux only: Hyprland desktop, theming, GUI packages |
+| `macos/` | macOS only: AeroSpace, SketchyBar, keyboard, system defaults, GUI packages |
+| `packages/` | CLI packages shared by both platforms |
+| `config/` | Base home-manager settings |
+| `root/` | System files copied to `/` by `setup-full.sh` (Linux) |
+| `util/` | Extras that are not deployed automatically (EasyEffects presets, pam, udev, kind) |
+
 ### Profiles
 The config is split into profiles, each building on the previous one:
 
@@ -31,7 +43,7 @@ Karabiner turns the MacBook keyboard into a PC-style layout (built-in keyboard o
 | Left Command | Option (Alt) |
 | Right Command | Option (AltGr, for ä/ö/ü/ß/€ via the `US Custom` layout) |
 
-`keyboard-layout/us_custom.keylayout` is the macOS counterpart of the xkb `us_custom` layout. The Karabiner config (`karabiner/karabiner.json`) is copied into place on every switch, so make changes there rather than in the Karabiner GUI.
+`macos/keyboard-layout/us_custom.keylayout` is the macOS counterpart of the xkb `us_custom` layout. The Karabiner config (`macos/karabiner/karabiner.json`) is copied into place on every switch, so make changes there rather than in the Karabiner GUI.
 
 #### macOS desktop keybindings (AeroSpace)
 Mirrors the Hyprland bindings with WM in place of SUPER. Because WM already includes Ctrl and Option, focusing a neighbouring window is **WM+Shift+hjkl/arrows** (instead of SUPER+CTRL), and workspaces 21-40 are reached through the WORKSPACE/MOVE modes (WM+w / WM+m, then Alt+number). Screenshot is WM+p. Raycast's launcher, clipboard history and emoji hotkeys (WM+Space, WM+v, WM+.) are set inside Raycast.

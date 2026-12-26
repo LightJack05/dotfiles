@@ -6,7 +6,7 @@
   # system defaults), so it is safe on any Mac, e.g. a managed work machine.
   imports = [
     ./headless.nix
-    ../kitty/kitty.nix
-    ../packages/macos.nix
+    ../apps/kitty/kitty.nix
+    ../macos/packages/gui.nix
   ];
 }

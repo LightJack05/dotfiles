@@ -6,9 +6,9 @@
   # the stock macOS window manager.
   imports = [
     ./macos-minimal.nix
-    ../karabiner/karabiner.nix
-    ../keyboard-layout/keyboard-layout.nix
-    ../linearmouse/linearmouse.nix
-    ../macos-defaults/base.nix
+    ../macos/karabiner/karabiner.nix
+    ../macos/keyboard-layout/keyboard-layout.nix
+    ../macos/linearmouse/linearmouse.nix
+    ../macos/defaults/base.nix
   ];
 }

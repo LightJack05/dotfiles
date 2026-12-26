@@ -1,9 +1,9 @@
 { pkgs, lib, ... }:
 
-# AeroSpace port of the Hyprland setup (hypr/keymaps*, hypr/workspace-rules.lua).
+# AeroSpace port of the Hyprland setup (linux/hypr/keymaps*, linux/hypr/workspace-rules.lua).
 #
 # The window-manager modifier ("WM" below) is Ctrl+Option+Command. Karabiner
-# (karabiner/karabiner.json) sends it from Caps Lock, which plays the role of
+# (macos/karabiner/karabiner.json) sends it from Caps Lock, which plays the role of
 # SUPER like on Linux (caps:super). Because WM already contains Ctrl and
 # Option, the Hyprland SUPER+CTRL / SUPER+ALT combos can't exist on top of it:
 #   - focus left/right/up/down moved from SUPER+CTRL+hjkl to WM+SHIFT+hjkl
@@ -80,7 +80,7 @@ let
   bindDirs =
     prefix: f: lib.mapAttrs' (key: dir: lib.nameValuePair "${prefix}${key}" (f dir)) directions;
 
-  # hypr/keymaps/universal-keymap.lua - active in every mode, like in Hyprland.
+  # linux/hypr/keymaps/universal-keymap.lua - active in every mode, like in Hyprland.
   universal = {
     "${wm}-b" = "exec-and-forget ${firefox} --new-window";
     "${wm}-q" = "exec-and-forget ${kitty}";

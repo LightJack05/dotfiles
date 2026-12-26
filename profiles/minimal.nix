@@ -3,8 +3,8 @@
 {
   imports = [
     ../packages/minimal.nix
-    ../zsh/zsh.nix
-    ../git/git.nix
+    ../apps/zsh/zsh.nix
+    ../apps/git/git.nix
     ../config/home-manager.nix
   ];
 }
