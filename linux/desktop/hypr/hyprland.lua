@@ -35,7 +35,7 @@ require("display")
 require("workspace-rules")
 require("keymaps")
 
--- waybar, swaync, hypridle etc. are systemd user services (linux/session in the
+-- waybar, swaync, hypridle etc. are systemd user services (linux/desktop/session in the
 -- dotfiles). Hyprland itself imports the environment into systemd and starts
 -- graphical-session.target. The polkit agent's unit comes from the OS.
 hl.on("hyprland.start", function()

@@ -7,7 +7,7 @@
     "waybar/style.css".source = ./style.css;
   };
 
-  # Session service (restart policy: linux/session/session.nix). It is reloaded
+  # Session service (restart policy: linux/desktop/session/session.nix). It is reloaded
   # when one of the files above changes.
   programs.waybar = {
     enable = true;

@@ -2,7 +2,7 @@
 
 {
   # Notification daemon, run as a session service (restart policy:
-  # linux/session/session.nix). swaync.json is deployed as
+  # linux/desktop/session/session.nix). swaync.json is deployed as
   # ~/.config/swaync/config.json; the service restarts when a file changes.
   services.swaync = {
     enable = true;

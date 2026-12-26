@@ -49,7 +49,7 @@ in
     pkgs.nwg-displays
   ];
 
-  # Session service (restart policy: linux/session/session.nix).
+  # Session service (restart policy: linux/desktop/session/session.nix).
   systemd.user.services.hyprmonitormanager = {
     Unit = {
       Description = "Monitor configuration manager for Hyprland";

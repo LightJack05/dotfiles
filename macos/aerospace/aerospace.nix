@@ -1,6 +1,6 @@
 { pkgs, lib, ... }:
 
-# AeroSpace port of the Hyprland setup (linux/hypr/keymaps*, linux/hypr/workspace-rules.lua).
+# AeroSpace port of the Hyprland setup (linux/desktop/hypr/keymaps*, linux/desktop/hypr/workspace-rules.lua).
 #
 # The window-manager modifier ("WM" below) is Ctrl+Option+Command. Karabiner
 # (macos/karabiner/karabiner.json) sends it from Caps Lock, which plays the role of
@@ -80,7 +80,7 @@ let
   bindDirs =
     prefix: f: lib.mapAttrs' (key: dir: lib.nameValuePair "${prefix}${key}" (f dir)) directions;
 
-  # linux/hypr/keymaps/universal-keymap.lua - active in every mode, like in Hyprland.
+  # linux/desktop/hypr/keymaps/universal-keymap.lua - active in every mode, like in Hyprland.
   universal = {
     "${wm}-b" = "exec-and-forget ${firefox} --new-window";
     "${wm}-q" = "exec-and-forget ${kitty}";

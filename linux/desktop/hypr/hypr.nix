@@ -23,7 +23,7 @@ in
     "hypr/.luarc.json".source = ./.luarc.json; # editor/LSP stubs pointer only
   };
 
-  # Session services (restart policy: linux/session/session.nix). hypridle and
+  # Session services (restart policy: linux/desktop/session/session.nix). hypridle and
   # hyprpaper read the plain config files deployed above.
   services.hypridle.enable = true;
   services.hyprpaper = {

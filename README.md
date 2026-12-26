@@ -10,7 +10,7 @@ You need home manager on your system, and then you can run the `./apply.sh` scri
 |-----------|----------|
 | `profiles/` | Entry points that combine the modules below |
 | `apps/` | Apps configured the same way on Linux and macOS (zsh, nvim, tmux, kitty, ...) |
-| `linux/` | Linux only: Hyprland desktop, theming, GUI packages |
+| `linux/` | Linux only: the Hyprland desktop session (`desktop/`) and GUI packages (`packages/`) |
 | `macos/` | macOS only: AeroSpace, SketchyBar, keyboard, system defaults, GUI packages |
 | `packages/` | CLI packages shared by both platforms |
 | `config/` | Base home-manager settings |

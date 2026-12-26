@@ -23,7 +23,7 @@
     android-tools
     cowsay
 
-    # Fonts (on Linux these come from linux/theme/theme.nix)
+    # Fonts (on Linux these come from linux/desktop/theme/theme.nix)
     noto-fonts
     noto-fonts-cjk-sans
     noto-fonts-cjk-serif
