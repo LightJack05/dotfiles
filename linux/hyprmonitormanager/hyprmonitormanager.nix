@@ -48,4 +48,16 @@ in
     hyprmonitormanager
     pkgs.nwg-displays
   ];
+
+  # Session service (restart policy: linux/session/session.nix).
+  systemd.user.services.hyprmonitormanager = {
+    Unit = {
+      Description = "Monitor configuration manager for Hyprland";
+      PartOf = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" ];
+      ConditionEnvironment = "HYPRLAND_INSTANCE_SIGNATURE";
+    };
+    Service.ExecStart = "${lib.getExe' hyprmonitormanager "hyprmonitormanager"} daemon";
+    Install.WantedBy = [ "graphical-session.target" ];
+  };
 }

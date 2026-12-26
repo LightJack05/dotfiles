@@ -35,18 +35,11 @@ require("display")
 require("workspace-rules")
 require("keymaps")
 
+-- waybar, swaync, hypridle etc. are systemd user services (linux/session in the
+-- dotfiles). Hyprland itself imports the environment into systemd and starts
+-- graphical-session.target. The polkit agent's unit comes from the OS.
 hl.on("hyprland.start", function()
-    hl.exec_cmd("systemctl --user import-environment XDG_RUNTIME_DIR WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
-    hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
     hl.exec_cmd("systemctl --user start hyprpolkitagent.service")
-    hl.exec_cmd("waybar")
-    hl.exec_cmd("swaync -c ~/.config/swaync/swaync.json -s ~/.config/swaync/style.css")
-    hl.exec_cmd("nm-applet --indicator")
-    hl.exec_cmd("hypridle")
-    hl.exec_cmd("stat $HOME/dotfiles/Wallpapers/Kurzgesagt && hyprpaper")
-    hl.exec_cmd("wl-paste --type text --watch cliphist store")
-    hl.exec_cmd("easyeffects --gapplication-service")
-    hl.exec_cmd("hyprmonitormanager daemon")
 end)
 
 hl.config({

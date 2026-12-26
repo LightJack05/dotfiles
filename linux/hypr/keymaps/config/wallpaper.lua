@@ -5,7 +5,7 @@ function M.define_submap()
         hl.bind("escape", hl.dsp.submap("reset"))
         hl.bind("catchall", hl.dsp.submap("reset"))
 
-        hl.bind("r", hl.dsp.exec_cmd("killall -r '.*hyprpaper.*'; hyprpaper& hyprctl notify 1 4000 0 ' Restarted hyprpaper '"))
+        hl.bind("r", hl.dsp.exec_cmd("systemctl --user reset-failed hyprpaper; systemctl --user restart hyprpaper; hyprctl notify 1 4000 0 ' Restarted hyprpaper '"))
 
     end)
 end

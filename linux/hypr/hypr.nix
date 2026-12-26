@@ -1,4 +1,4 @@
-{ pkgs, config, ... }:
+{ pkgs, lib, config, ... }:
 
 let
   gl = config.lib.nixGL.wrap;
@@ -23,13 +23,40 @@ in
     "hypr/.luarc.json".source = ./.luarc.json; # editor/LSP stubs pointer only
   };
 
-  # Tools invoked from the Hyprland config above (autostart + keybinds).
+  # Session services (restart policy: linux/session/session.nix). hypridle and
+  # hyprpaper read the plain config files deployed above.
+  services.hypridle.enable = true;
+  services.hyprpaper = {
+    enable = true;
+    package = gl pkgs.hyprpaper;
+  };
+  services.easyeffects = {
+    enable = true;
+    package = gl pkgs.easyeffects;
+  };
+  services.cliphist = {
+    enable = true;
+    allowImages = false;
+  };
+  systemd.user.services = {
+    hypridle.Unit.X-Restart-Triggers = [ "${./hypridle.conf}" ];
+    hyprpaper.Unit = {
+      X-Restart-Triggers = [ "${./hyprpaper.conf}" ];
+      # Wallpapers are not part of this repo; skip hyprpaper without them.
+      ConditionPathIsDirectory = "%h/Wallpapers";
+    };
+    cliphist = {
+      Unit.ConditionEnvironment = "WAYLAND_DISPLAY";
+      # The module watches every type; record text only.
+      Service.ExecStart = lib.mkForce "${lib.getExe' pkgs.wl-clipboard "wl-paste"} --type text --watch ${lib.getExe pkgs.cliphist} store";
+    };
+  };
+
+  # Tools invoked from the Hyprland config above (keybinds).
   home.packages =
     (map gl (with pkgs; [
       # Hyprland ecosystem
       hyprpicker # SUPER+x color picker
-      hyprpaper
-      xdg-desktop-portal-hyprland
       # Screenshot pipeline (Print: grim | slurp | satty)
       grim
       slurp
@@ -40,11 +67,8 @@ in
       thunar
       tumbler
       firefox # SUPER+B + workspace autostart
-      easyeffects # audio effects (autostart)
     ]))
     ++ (with pkgs; [
-      hypridle # idle daemon (autostart)
-      cliphist # clipboard history (autostart + SUPER+V)
       wl-clipboard # wl-copy / wl-paste (clipboard + color picker)
       brightnessctl # XF86MonBrightness keys
       calf # effect plugins for easyeffects

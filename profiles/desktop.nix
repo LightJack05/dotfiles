@@ -6,6 +6,7 @@
     ../linux/swaync/swaync.nix
     ../linux/waybar/waybar.nix
     ../linux/wofi/wofi.nix
+    ../linux/session/session.nix
     ../linux/hypr/hypr.nix
     ../linux/hyprmonitormanager/hyprmonitormanager.nix
     ../linux/theme/theme.nix

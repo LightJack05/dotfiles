@@ -1,16 +1,14 @@
-{ pkgs, config, ... }:
+{ pkgs, lib, config, ... }:
 
 {
-  # swaync config, deployed verbatim (portable).
-  #
-  # Note: the config file keeps its original name (swaync.json). swaync's own
-  # default config path is ~/.config/swaync/config.json — if you rely on the
-  # default, launch with `swaync -c ~/.config/swaync/swaync.json` or rename.
-  xdg.configFile = {
-    "swaync/swaync.json".source = ./swaync.json;
-    "swaync/style.css".source = ./style.css;
+  # Notification daemon, run as a session service (restart policy:
+  # linux/session/session.nix). swaync.json is deployed as
+  # ~/.config/swaync/config.json; the service restarts when a file changes.
+  services.swaync = {
+    enable = true;
+    # GPU-accelerated → nixGL-wrapped.
+    package = config.lib.nixGL.wrap pkgs.swaynotificationcenter;
+    settings = lib.importJSON ./swaync.json;
+    style = ./style.css;
   };
-
-  # swaync (`swaynotificationcenter`) is GPU-accelerated → nixGL-wrapped.
-  home.packages = [ (config.lib.nixGL.wrap pkgs.swaynotificationcenter) ];
 }
