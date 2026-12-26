@@ -58,11 +58,7 @@ in
       mc = "mcli";
       help = "echo 'There is no escape for you, mortal!' | lolcat";
 
-      # tmux-sessionizer helpers (scripts live in ~/bin, kept external)
-      fs = ''CONFIG_FILE_NAME="tmux-sessionizer-source.conf" ~/bin/tmux-sessionizer/tmux-sessionizer'';
-      fd = ''CONFIG_FILE_NAME="tmux-sessionizer-dir.conf" ~/bin/tmux-sessionizer/tmux-sessionizer 2> /dev/null'';
       fa = "tmux new -d -s";
-      ff = "~/bin/tmux-sessionizer/find-session";
 
       # drop into zsh (not sh) inside nix shells
       nix-shell = "nix-shell --run zsh";

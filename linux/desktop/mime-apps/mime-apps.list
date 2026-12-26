@@ -21,10 +21,10 @@ audio/wav=mpv.desktop
 audio/flac=mpv.desktop
 audio/ogg=mpv.desktop
 audio/mp4=mpv.desktop
-application/zip=ark.desktop
-application/x-7z-compressed=ark.desktop
-application/x-rar=ark.desktop
+application/zip=org.kde.ark.desktop
+application/x-7z-compressed=org.kde.ark.desktop
+application/x-rar=org.kde.ark.desktop
 x-scheme-handler/claude-cli=claude-code-url-handler.desktop
 
 [Added Associations]
-audio/x-vorbis+ogg=audacity.desktop;
+audio/x-vorbis+ogg=org.audacityteam.Audacity.desktop;
