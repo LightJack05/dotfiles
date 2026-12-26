@@ -6,13 +6,13 @@ import Quickshell
 // Every color, size and animation of the shell.
 Singleton {
     // Surfaces. The frame is translucent; Hyprland blurs what is behind it.
-    readonly property color frame: "#cc14151d"
+    readonly property color frame: "#ae14151d"
     readonly property color outline: "#1effffff"
     readonly property color raised: "#14ffffff"
     readonly property color hover: "#22ffffff"
 
     readonly property color text: "#eceff8"
-    readonly property color textDim: "#9ba1b8"
+    readonly property color textDim: "#b3b9ce"
     readonly property color accentText: "#10121a"
 
     readonly property color accent: "#4c9dff"
@@ -37,6 +37,11 @@ Singleton {
     // Popouts overshoot a little when opening and close without a bounce.
     readonly property int openDuration: 280
     readonly property int closeDuration: 160
+    // One popout turning into another.
+    readonly property int morphDuration: 340
+    // Front and back edge of the workspace highlight.
+    readonly property int leadDuration: 200
+    readonly property int trailDuration: 380
     readonly property int quick: 140
     readonly property real overshoot: 1.3
 }

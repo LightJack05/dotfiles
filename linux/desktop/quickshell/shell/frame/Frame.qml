@@ -65,8 +65,8 @@ Scope {
 
         FrameShape {
             anchors.fill: parent
-            popoutX: popout.x
-            popoutWidth: popout.width
+            popoutLeft: popout.leftEdge
+            popoutRight: popout.rightEdge
             popoutDepth: popout.height
         }
 

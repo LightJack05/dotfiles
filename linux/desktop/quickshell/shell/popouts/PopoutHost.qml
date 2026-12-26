@@ -3,61 +3,91 @@ import qs.config
 import qs.frame
 
 // Sizes and places the open popout. FrameShape draws its background.
+//
+// The two sides move on their own, so switching popouts turns one shape into
+// the other. A side attached to the border aims one radius past it; on the way
+// there FrameShape first closes the gap and then rounds the new corner.
 Item {
     id: root
 
     required property PopoutState popouts
     required property real screenWidth
 
-    readonly property real contentWidth: (loader.item?.implicitWidth ?? 0) + 2 * Theme.padding
-    readonly property real contentHeight: (loader.item?.implicitHeight ?? 0) + 2 * Theme.padding
+    property PopoutContent front: first
+    readonly property real contentWidth: (front.item?.implicitWidth ?? 0) + 2 * Theme.padding
+    readonly property real contentHeight: (front.item?.implicitHeight ?? 0) + 2 * Theme.padding
 
     readonly property real minX: Theme.border
     readonly property real maxX: screenWidth - Theme.border
 
-    // Centered below its module. Within two radii of the border it snaps to it.
-    readonly property real targetX: {
-        const module = popouts.anchor;
-        if (!module)
-            return 0;
-        const center = module.mapToItem(null, module.width / 2, 0).x;
-        const wanted = center - contentWidth / 2;
-        if (wanted < minX + 2 * Theme.radius)
-            return minX;
-        if (wanted + contentWidth > maxX - 2 * Theme.radius)
-            return maxX - contentWidth;
-        return wanted;
-    }
+    readonly property real moduleCenter: popouts.anchor ? popouts.anchor.mapToItem(null, popouts.anchor.width / 2, 0).x : 0
+    readonly property bool attachLeft: moduleCenter - contentWidth / 2 < minX + 2 * Theme.radius
+    readonly property bool attachRight: moduleCenter + contentWidth / 2 > maxX - 2 * Theme.radius
 
-    // Slide and resize when switching, but appear in place when opening.
-    property bool morph: false
+    readonly property real targetLeft: attachLeft ? minX - Theme.radius : attachRight ? maxX - contentWidth : moduleCenter - contentWidth / 2
+    readonly property real targetRight: attachRight ? maxX + Theme.radius : attachLeft ? minX + contentWidth : moduleCenter + contentWidth / 2
 
-    property real center: targetX + contentWidth / 2
-    property real animatedWidth: contentWidth
+    // Glide while visible, but appear in place when opening.
+    property bool glide: false
+    // Switched popouts since opening: keep the content still below the bar.
+    // Otherwise it slides out of the bar and back into it.
+    property bool switched: false
+
+    // Also past the border, for FrameShape.
+    property real leftEdge: targetLeft
+    property real rightEdge: targetRight
     property real depth: popouts.open ? contentHeight : 0
 
-    readonly property bool flushRight: targetX + contentWidth >= maxX - 0.5
-    readonly property bool flushLeft: targetX <= minX + 0.5
-
-    x: flushRight ? maxX - width : flushLeft ? minX : center - width / 2
-    width: animatedWidth
+    x: Math.max(minX, leftEdge)
+    width: Math.max(0, Math.min(maxX, rightEdge) - x)
     height: Math.max(0, depth)
     clip: true
     visible: height > 0
 
-    onVisibleChanged: morph = visible
-
-    Behavior on center {
-        enabled: root.morph
-        NumberAnimation { duration: Theme.openDuration; easing.type: Easing.OutBack; easing.overshoot: Theme.overshoot }
+    function sync(): void {
+        if (!popouts.open) {
+            switched = false;
+            return;
+        }
+        if (front.name === popouts.current)
+            return;
+        const back = front;
+        const next = front === first ? second : first;
+        switched = visible;
+        next.name = popouts.current;
+        front = next;
+        next.waits = switched;
+        next.shown = true;
+        back.shown = false;
     }
-    Behavior on animatedWidth {
-        enabled: root.morph
-        NumberAnimation { duration: Theme.openDuration; easing.type: Easing.OutBack; easing.overshoot: Theme.overshoot }
+
+    onVisibleChanged: {
+        glide = visible;
+        if (!visible) {
+            // Start fresh next time.
+            first.shown = second.shown = false;
+            first.name = second.name = "";
+        }
+    }
+
+    Connections {
+        target: root.popouts
+
+        function onOpenChanged(): void { root.sync(); }
+        function onCurrentChanged(): void { root.sync(); }
+    }
+
+    Behavior on leftEdge {
+        enabled: root.glide
+        NumberAnimation { duration: Theme.morphDuration; easing.type: Easing.OutBack; easing.overshoot: Theme.overshoot }
+    }
+    Behavior on rightEdge {
+        enabled: root.glide
+        NumberAnimation { duration: Theme.morphDuration; easing.type: Easing.OutBack; easing.overshoot: Theme.overshoot }
     }
     Behavior on depth {
         NumberAnimation {
-            duration: root.popouts.open ? Theme.openDuration : Theme.closeDuration
+            duration: !root.popouts.open ? Theme.closeDuration : root.switched ? Theme.morphDuration : Theme.openDuration
             easing.type: root.popouts.open ? Easing.OutBack : Easing.OutCubic
             easing.overshoot: Theme.overshoot
         }
@@ -67,24 +97,15 @@ Item {
         onHoveredChanged: root.popouts.popoutHovered = hovered
     }
 
-    Loader {
-        id: loader
+    PopoutContent {
+        id: first
+        x: (root.width - width) / 2
+        y: root.switched ? Theme.padding : root.height - height - Theme.padding
+    }
 
-        anchors.horizontalCenter: parent.horizontalCenter
-        anchors.bottom: parent.bottom
-        anchors.bottomMargin: Theme.padding
-
-        source: root.popouts.current ? `${root.popouts.current}.qml` : ""
-        onLoaded: fade.restart()
-
-        NumberAnimation {
-            id: fade
-            target: loader
-            property: "opacity"
-            from: 0
-            to: 1
-            duration: Theme.openDuration
-            easing.type: Easing.OutCubic
-        }
+    PopoutContent {
+        id: second
+        x: (root.width - width) / 2
+        y: root.switched ? Theme.padding : root.height - height - Theme.padding
     }
 }
