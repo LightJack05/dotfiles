@@ -2,10 +2,10 @@
 
 {
   imports = [
-    ../nvim/nvim.nix
-    ../snx/snx.nix
+    ../apps/nvim/nvim.nix
+    ../apps/snx/snx.nix
     ./minimal.nix
-    ../zsh/prompt-lime-user.nix
+    ../apps/zsh/prompt-lime-user.nix
     ../packages/cli.nix
   ];
 }

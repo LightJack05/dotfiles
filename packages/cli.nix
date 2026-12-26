@@ -5,14 +5,11 @@
     [
       claude-code
       antigravity-cli
-      fastfetch
       figlet
       fio
-      github-cli
       hexedit
       htop
       inetutils
-      lolcat
       mtr
       ollama
       podman
@@ -22,7 +19,6 @@
       restic
       squashfsTools
       stow
-      tea
     ]
     # Linux-only tools (no macOS build in nixpkgs).
     ++ lib.optionals stdenv.hostPlatform.isLinux [
