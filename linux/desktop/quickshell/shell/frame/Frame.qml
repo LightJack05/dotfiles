@@ -27,7 +27,7 @@ Scope {
         target: Popouts
 
         function onToggleRequested(name: string): void {
-            if (Hyprland.monitorFor(root.modelData)?.focused)
+            if (Monitors.focused === root.modelData.name)
                 popouts.toggleByName(name);
         }
     }
