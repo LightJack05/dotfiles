@@ -6,7 +6,7 @@
 # Use absolute paths or paths starting with $HOME
 # Example:
 #   SEARCH_PATHS=("$HOME/projects" "$HOME/work" "$HOME/nix-projects")
-SEARCH_PATHS=("$HOME/source" "$HOME/dotfiles/shells")
+SEARCH_PATHS=("$HOME/source")
 
 # MAX_DEPTH: Maximum directory depth to search for shell.nix files
 # Higher values find more nested files but take longer to search

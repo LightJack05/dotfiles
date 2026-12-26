@@ -24,7 +24,6 @@ in
   imports = [
     ./tmux-git-cloner/tmux-git-cloner.nix
     ./tmux-git-finder/tmux-git-finder.nix
-    ./tmux-kube-context/tmux-kube-context.nix
     ./tmux-nix-finder/tmux-nix-finder.nix
     ./tmux-scratchpad/tmux-scratchpad.nix
     ./tmux-sessionizer/tmux-sessionizer.nix
