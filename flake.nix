@@ -129,6 +129,7 @@
                             git-cloner = inputs.tmux-git-cloner.packages.${sys}.default;
                         };
                         snx = inputs.snx.packages.${sys}.default;
+                        butze = inputs.butze.packages.${sys}.butze;
                         hyprmonitormanager = inputs.hyprmonitormanager.packages.${sys}.default;
                     };
                 };
