@@ -19,7 +19,7 @@ in
         obs-studio
         obsidian
         kdePackages.okular
-        libreoffice-fresh
+        libreoffice
 
         openrgb
         paprefs

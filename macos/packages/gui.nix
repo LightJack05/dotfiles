@@ -16,7 +16,7 @@
     blender
     mpv
     obsidian
-    libreoffice-bin # libreoffice-fresh is Linux-only
+    libreoffice-bin # libreoffice is Linux-only
 
     # CLI bits from linux/packages/desktop.nix
     android-tools

@@ -76,7 +76,7 @@
 
             butze = inputs.butze.packages.${system}.butze;
 
-            hyprmonitormanager = inputs.hyprmonitormanager.packages.${system}.default;
+            hyprmonitormanager = inputs.hyprmonitormanager.packages.${system}.hyprmonitormanager;
 
             mkHomeConfig =
                 profile:
@@ -126,7 +126,7 @@
                         };
                         snx = inputs.snx.packages.${sys}.default;
                         butze = inputs.butze.packages.${sys}.butze;
-                        hyprmonitormanager = inputs.hyprmonitormanager.packages.${sys}.default;
+                        hyprmonitormanager = inputs.hyprmonitormanager.packages.${sys}.hyprmonitormanager;
                     };
                 };
         in
