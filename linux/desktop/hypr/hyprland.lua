@@ -203,6 +203,15 @@ hl.layer_rule({
     match       = { namespace = "waybar" },
 })
 
+-- The shell animates itself, and its layer covers the whole screen.
+hl.layer_rule({
+    name         = "layerrule-quickshell",
+    blur         = true,
+    ignore_alpha = 0,
+    no_anim      = true,
+    match        = { namespace = "quickshell" },
+})
+
 hl.config({
     xwayland = {
         force_zero_scaling = false,
