@@ -39,6 +39,7 @@ in
     enableCompletion = false;
 
     shellAliases = {
+      bz = "butze";
       nv = "nvim";
       vim = "nvim";
       v = "vim";

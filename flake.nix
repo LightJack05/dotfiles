@@ -41,6 +41,10 @@
             url = "git+https://github.com/LightJack05/snx";
             inputs.nixpkgs.follows = "nixpkgs";
         };
+        butze = {
+            url = "github:LightJack05/butze";
+            inputs.nixpkgs.follows = "nixpkgs";
+        };
 
         # nixGL: run nix-built GPU apps against the host's GL/EGL drivers on
         # non-NixOS systems (Arch/Ubuntu/...). Only used on the standalone path.
@@ -72,6 +76,9 @@
             # snx: packaged from its own flake input (not in nixpkgs).
             snx = inputs.snx.packages.${system}.default;
 
+            # Butze
+            butze = inputs.butze.packages.${system}.butze;
+
             # hyprmonitormanager: packaged from its own flake input (not in nixpkgs).
             hyprmonitormanager = inputs.hyprmonitormanager.packages.${system}.default;
 
@@ -79,7 +86,14 @@
                 profile:
                 inputs.home-manager.lib.homeManagerConfiguration {
                     pkgs = pkgs;
-                    extraSpecialArgs = { inherit tmuxScripts snx hyprmonitormanager; };
+                    extraSpecialArgs = {
+                        inherit
+                            tmuxScripts
+                            snx
+                            butze
+                            hyprmonitormanager
+                            ;
+                    };
                     modules = [
                         inputs.nixvim.homeModules.nixvim
                         profile
@@ -122,6 +136,7 @@
         {
             homeModules.desktop = mkHomeModule ./profiles/desktop.nix;
             homeModules.headless = mkHomeModule ./profiles/headless.nix;
+            homeModules.butze = mkHomeModule ./profiles/butze.nix;
             homeModules.minimal = mkHomeModule ./profiles/minimal.nix;
             homeModules.macos-minimal = mkHomeModule ./profiles/macos-minimal.nix;
             homeModules.macos = mkHomeModule ./profiles/macos.nix;
@@ -129,6 +144,7 @@
 
             homeConfigurations.desktop = mkHomeConfig ./profiles/desktop.nix;
             homeConfigurations.headless = mkHomeConfig ./profiles/headless.nix;
+            homeConfigurations.butze = mkHomeConfig ./profiles/butze.nix;
             homeConfigurations.minimal = mkHomeConfig ./profiles/minimal.nix;
             homeConfigurations.macos-minimal = mkHomeConfig ./profiles/macos-minimal.nix;
             homeConfigurations.macos = mkHomeConfig ./profiles/macos.nix;

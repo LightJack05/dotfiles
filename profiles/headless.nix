@@ -7,6 +7,7 @@
     ../nvim/nvim.nix
     ../snx/snx.nix
     ../ssh/ssh.nix
+    ../butze/butze.nix
     ./minimal.nix
     ../packages/cli.nix
   ];

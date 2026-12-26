@@ -1,0 +1,7 @@
+builder_mode: host
+ssh_user: LightJack05
+ssh_key_file: /home/LightJack05/.ssh/id_ed25519_butze
+vm_defaults:
+  image: dev
+  memory_mb: 8192
+  cpu_cores: 16
