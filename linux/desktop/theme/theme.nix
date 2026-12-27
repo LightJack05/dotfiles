@@ -194,8 +194,8 @@ in
   home.pointerCursor = {
     enable = true;
     gtk.enable = true;
-    name = "Adwaita";
-    package = pkgs.adwaita-icon-theme;
+    name = "DesktopShell";
+    package = pkgs.callPackage ./cursor.nix { };
     size = 24;
   };
 
