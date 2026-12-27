@@ -186,6 +186,9 @@ hl.layer_rule({
 hl.layer_rule({
     name         = "layerrule-quickshell",
     blur         = true,
+    -- Blur only the wallpaper, not the windows. Otherwise the parts above windows
+    -- have another color than the bar.
+    xray         = true,
     ignore_alpha = 0,
     no_anim      = true,
     match        = { namespace = "quickshell" },

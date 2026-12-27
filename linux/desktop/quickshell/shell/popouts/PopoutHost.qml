@@ -1,4 +1,5 @@
 import QtQuick
+import qs.components
 import qs.config
 import qs.frame
 
@@ -36,7 +37,7 @@ Item {
     // Also past the border, for FrameShape.
     property real leftEdge: targetLeft
     property real rightEdge: targetRight
-    property real depth: popouts.open ? contentHeight : 0
+    readonly property real depth: reveal.value
 
     x: Math.max(minX, leftEdge)
     width: Math.max(0, Math.min(maxX, rightEdge) - x)
@@ -90,12 +91,10 @@ Item {
         enabled: root.glide
         NumberAnimation { duration: Theme.morphDuration; easing.type: Easing.OutBack; easing.overshoot: Theme.overshoot }
     }
-    Behavior on depth {
-        NumberAnimation {
-            duration: !root.popouts.open ? Theme.closeDuration : root.switched ? Theme.morphDuration : Theme.openDuration
-            easing.type: root.popouts.open ? Easing.OutBack : Easing.OutCubic
-            easing.overshoot: Theme.overshoot
-        }
+    Reveal {
+        id: reveal
+        target: root.popouts.open ? root.contentHeight : 0
+        openDuration: root.switched ? Theme.morphDuration : Theme.openDuration
     }
 
     HoverHandler {

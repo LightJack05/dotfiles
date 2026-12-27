@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.components
 import qs.config
@@ -11,12 +10,12 @@ PanelWindow {
     id: window
 
     readonly property var toasts: Notifs.toasts
-    readonly property bool covered: Hyprland.monitorFor(screen)?.activeWorkspace?.hasFullscreen ?? false
+    readonly property bool covered: Monitors.covered(screen)
     readonly property int topEdge: covered || !Visibility.shown ? 0 : Theme.barHeight
     readonly property int base: covered || !Visibility.shown ? 0 : Theme.border
 
     readonly property int cardWidth: 340
-    property real boxHeight: toasts.length ? list.contentHeight + 2 * Theme.padding : 0
+    readonly property real boxHeight: reveal.value
 
     // Appear where the user is, then stay there.
     onToastsChanged: {
@@ -24,12 +23,9 @@ PanelWindow {
             screen = Quickshell.screens.find(s => s.name === Monitors.focused) ?? Quickshell.screens[0];
     }
 
-    Behavior on boxHeight {
-        NumberAnimation {
-            duration: window.toasts.length ? Theme.openDuration : Theme.closeDuration
-            easing.type: window.toasts.length ? Easing.OutBack : Easing.OutCubic
-            easing.overshoot: Theme.overshoot
-        }
+    Reveal {
+        id: reveal
+        target: window.toasts.length ? list.contentHeight + 2 * Theme.padding : 0
     }
 
     visible: toasts.length > 0 || boxHeight > 0

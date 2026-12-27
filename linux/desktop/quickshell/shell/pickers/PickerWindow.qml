@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.components
 import qs.config
@@ -21,10 +20,11 @@ PanelWindow {
     readonly property real boxWidth: (picker?.implicitWidth ?? 0) + 2 * Theme.padding
     property real boxHeight: field.height + 10 + (picker?.implicitHeight ?? 0) + 2 * Theme.padding
 
-    readonly property int base: Hyprland.monitorFor(screen)?.activeWorkspace?.hasFullscreen ? 0 : Theme.border
+    readonly property int base: Monitors.covered(screen) ? 0 : Theme.border
 
     // 0 is closed, 1 is open.
-    property real progress: 0
+    readonly property real progress: reveal.value
+    property real wanted: 0
 
     function sync(): void {
         // Let one picker leave before the next one comes.
@@ -33,7 +33,7 @@ PanelWindow {
             screen = Quickshell.screens.find(s => s.name === Monitors.focused) ?? Quickshell.screens[0];
             current = Pickers.open;
         }
-        progress = open ? 1 : 0;
+        wanted = open ? 1 : 0;
         if (open)
             field.forceActiveFocus();
     }
@@ -51,13 +51,11 @@ PanelWindow {
         }
     }
 
-    Behavior on progress {
-        NumberAnimation {
-            duration: window.open ? Theme.openDuration : Theme.closeDuration
-            easing.type: window.open ? Easing.OutBack : Easing.OutCubic
-            easing.overshoot: Theme.overshoot
-        }
+    Reveal {
+        id: reveal
+        target: window.wanted
     }
+
     // Follows the number of results.
     Behavior on boxHeight {
         enabled: window.progress === 1

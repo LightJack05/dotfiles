@@ -1,7 +1,6 @@
 import QtQuick
 import Quickshell
 import Quickshell.Bluetooth
-import Quickshell.Hyprland
 import Quickshell.Networking
 import Quickshell.Services.UPower
 import Quickshell.Wayland
@@ -14,12 +13,12 @@ PanelWindow {
     id: window
 
     readonly property bool open: Notifs.panelOpen
-    readonly property bool covered: Hyprland.monitorFor(screen)?.activeWorkspace?.hasFullscreen ?? false
+    readonly property bool covered: Monitors.covered(screen)
     readonly property int topEdge: covered || !Visibility.shown ? 0 : Theme.barHeight
     readonly property int base: covered || !Visibility.shown ? 0 : Theme.border
     readonly property int boxWidth: 390
 
-    property real depth: open ? boxWidth : 0
+    readonly property real depth: reveal.value
 
     onOpenChanged: {
         if (open) {
@@ -29,12 +28,9 @@ PanelWindow {
         }
     }
 
-    Behavior on depth {
-        NumberAnimation {
-            duration: window.open ? Theme.morphDuration : Theme.closeDuration
-            easing.type: window.open ? Easing.OutBack : Easing.OutCubic
-            easing.overshoot: Theme.overshoot
-        }
+    Reveal {
+        id: reveal
+        target: window.open ? window.boxWidth : 0
     }
 
     visible: open || depth > 0

@@ -23,16 +23,25 @@ Loader {
             item.popouts = popouts;
     }
     enabled: shown
-    opacity: shown ? 1 : 0
+    opacity: 0
     scale: shown ? 1 : 0.94
     visible: opacity > 0
 
-    Behavior on opacity {
-        SequentialAnimation {
-            PauseAnimation { duration: root.shown && root.waits ? 70 : 0 }
-            NumberAnimation { duration: root.shown ? Theme.openDuration : 90; easing.type: Easing.OutCubic }
-        }
+    onShownChanged: {
+        fade.stop();
+        pause.duration = shown && waits ? 70 : 0;
+        change.duration = shown ? Theme.openDuration : 90;
+        change.to = shown ? 1 : 0;
+        fade.start();
     }
+
+    SequentialAnimation {
+        id: fade
+
+        PauseAnimation { id: pause }
+        NumberAnimation { id: change; target: root; property: "opacity"; easing.type: Easing.OutCubic }
+    }
+
     Behavior on scale {
         NumberAnimation { duration: Theme.openDuration; easing.type: Easing.OutCubic }
     }

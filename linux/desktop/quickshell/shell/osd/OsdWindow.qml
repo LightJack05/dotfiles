@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.components
 import qs.config
@@ -15,18 +14,15 @@ PanelWindow {
     readonly property real value: volume ? Audio.volume : Brightness.value
 
     // Without the border, grow out of the screen edge.
-    readonly property int base: Hyprland.monitorFor(screen)?.activeWorkspace?.hasFullscreen ? 0 : Theme.border
+    readonly property int base: Monitors.covered(screen) ? 0 : Theme.border
 
     readonly property int boxWidth: 300
     readonly property int boxHeight: 56
-    property real depth: Osd.shown ? boxHeight : 0
+    readonly property real depth: reveal.value
 
-    Behavior on depth {
-        NumberAnimation {
-            duration: Osd.shown ? Theme.openDuration : Theme.closeDuration
-            easing.type: Osd.shown ? Easing.OutBack : Easing.OutCubic
-            easing.overshoot: Theme.overshoot
-        }
+    Reveal {
+        id: reveal
+        target: Osd.shown ? window.boxHeight : 0
     }
 
     screen: Quickshell.screens.find(s => s.name === Monitors.focused) ?? Quickshell.screens[0]

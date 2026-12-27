@@ -10,7 +10,7 @@ package="$(NIXPKGS_ALLOW_UNFREE=1 nix build --impure --no-link --print-out-paths
     "$repo#homeConfigurations.desktop.config.programs.quickshell.package")"
 
 # Same rule as in hyprland.lua, for sessions that don't have it yet.
-hyprctl eval 'hl.layer_rule({ name = "layerrule-quickshell", blur = true, ignore_alpha = 0, no_anim = true, match = { namespace = "quickshell" } })' >/dev/null
+hyprctl eval 'hl.layer_rule({ name = "layerrule-quickshell", blur = true, xray = true, ignore_alpha = 0, no_anim = true, match = { namespace = "quickshell" } })' >/dev/null
 
 # The keybinds for the shell, likewise. Reloading Hyprland drops them again.
 for bind in "SPACE apps" "V clipboard" "period emoji" "n notifications"; do
