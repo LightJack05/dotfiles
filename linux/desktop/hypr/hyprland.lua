@@ -204,6 +204,13 @@ hl.window_rule({
     suppress_event = "maximize",
 })
 
+-- Like the shell, blur only the wallpaper, also when floating above windows.
+hl.window_rule({
+    name  = "kittyXray",
+    match = { class = "kitty" },
+    xray  = true,
+})
+
 hl.window_rule({
     name  = "floatSatty",
     match = { class = "com.gabm.satty" },
