@@ -83,6 +83,7 @@ PanelWindow {
 
     Bump {
         anchors.fill: parent
+        screen: window.screen
         visible: window.edge !== "center"
         edge: window.edge === "right" ? "right" : "bottom"
         base: window.base

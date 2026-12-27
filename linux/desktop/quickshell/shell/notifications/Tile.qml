@@ -51,6 +51,7 @@ Rectangle {
         }
         Label {
             id: subtitle
+            visible: text !== ""
             width: parent.width
             elide: Text.ElideRight
             font.pixelSize: 11

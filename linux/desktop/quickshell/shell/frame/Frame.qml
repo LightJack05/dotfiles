@@ -67,6 +67,7 @@ Scope {
 
         FrameShape {
             anchors.fill: parent
+            screen: root.modelData
             popoutLeft: popout.leftEdge
             popoutRight: popout.rightEdge
             popoutDepth: popout.height

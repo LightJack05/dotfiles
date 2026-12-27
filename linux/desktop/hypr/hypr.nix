@@ -2,6 +2,38 @@
 
 let
   gl = config.lib.nixGL.wrap;
+
+  colors = import ../theme/palette.nix;
+  hex = lib.removePrefix "#";
+  rgb = color: "rgb(${hex color})";
+  # The palette for hyprlock. The frame is as translucent as the bar.
+  hyprlockColors = ''
+    $view = ${rgb colors.view}
+    $frame = rgba(${hex colors.view}ae)
+    $outline = rgba(ffffff1e)
+    $raised = rgba(ffffff14)
+    $text = ${rgb colors.text}
+    $textDim = ${rgb colors.textDim}
+    $textDimHex = ${hex colors.textDim}
+    $accent = ${rgb colors.accent}
+    $yellow = ${rgb colors.yellow}
+    $red = ${rgb colors.red}
+  '';
+
+  # Locks with the current wallpaper in the background. Nothing in here may keep
+  # hyprlock from starting.
+  lockScreen = pkgs.writeShellScriptBin "lock-screen" ''
+    # Ask whether the session is locked, not whether hyprlock runs: after
+    # unlocking it lingers until PAM stops waiting for a fingerprint.
+    if [ "$(timeout 1 hyprctl locked 2>/dev/null)" = true ] && pidof hyprlock >/dev/null; then
+      exit
+    fi
+    # "eDP-1: /path/to/wallpaper", one line for each monitor
+    LOCK_WALLPAPER="$(timeout 1 hyprctl hyprpaper listactive 2>/dev/null | sed -n '1s/^[^:]*: //p')"
+    [ -r "$LOCK_WALLPAPER" ] || LOCK_WALLPAPER=
+    export LOCK_WALLPAPER
+    exec hyprlock
+  '';
 in
 {
   # Hyprland itself is installed by the OS. Files are linked one by one because
@@ -12,7 +44,7 @@ in
     "hypr/workspace-rules.lua".source = ./workspace-rules.lua;
     "hypr/keymaps".source = ./keymaps;
     "hypr/hypridle.conf".source = ./hypridle.conf;
-    "hypr/hyprlock.conf".source = ./hyprlock.conf;
+    "hypr/hyprlock.conf".text = hyprlockColors + builtins.readFile ./hyprlock.conf;
     "hypr/hyprpaper.conf".source = ./hyprpaper.conf;
     "hypr/.luarc.json".source = ./.luarc.json;
   };
@@ -56,8 +88,8 @@ in
       # File manager (SUPER+E) + its thumbnailer
       thunar
       tumbler
-      firefox # SUPER+B + workspace autostart
     ]))
+    ++ [ lockScreen ]
     ++ (with pkgs; [
       wl-clipboard # wl-copy / wl-paste (clipboard + color picker)
       brightnessctl # XF86MonBrightness keys

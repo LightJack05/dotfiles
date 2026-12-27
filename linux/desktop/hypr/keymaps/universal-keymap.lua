@@ -4,7 +4,7 @@ function M.setup()
     local terminal    = "kitty"
     local fileManager = "thunar"
     local browser     = "firefox"
-    local lockscreen  = "pidof hyprlock || hyprlock"
+    local lockscreen  = "lock-screen || hyprlock"
     local colorpicker        = "hyprpicker | wl-copy"
     local screenShot         = [[grim -g "$(slurp -d)" - | satty --filename - --actions-on-enter save-to-clipboard --copy-command 'wl-copy' --early-exit]]
 
@@ -14,6 +14,7 @@ function M.setup()
     hl.bind("SUPER + SHIFT + F", hl.dsp.window.float({ action = "toggle" }))
     hl.bind("SUPER + SPACE",  hl.dsp.global("quickshell:apps"))
     hl.bind("SUPER + V",      hl.dsp.global("quickshell:clipboard"))
+    hl.bind("SUPER + P",      hl.dsp.global("quickshell:player"))
     hl.bind("SUPER + period", hl.dsp.global("quickshell:emoji"))
     hl.bind("Print",          hl.dsp.exec_cmd(screenShot))
     hl.bind("SUPER + x",      hl.dsp.exec_cmd(colorpicker))
@@ -84,6 +85,9 @@ function M.setup()
     hl.bind("XF86AudioPlay",         hl.dsp.exec_cmd("playerctl play-pause"),                          { repeating = true })
     hl.bind("XF86AudioNext",         hl.dsp.exec_cmd("playerctl next"),                                { repeating = true })
     hl.bind("XF86AudioPrev",         hl.dsp.exec_cmd("playerctl previous"),                            { repeating = true })
+    -- Tells the shell which way the keys above skip, for its track popup.
+    hl.bind("XF86AudioNext",         hl.dsp.global("quickshell:media-next"))
+    hl.bind("XF86AudioPrev",         hl.dsp.global("quickshell:media-previous"))
     hl.bind("XF86AudioMute",         hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),    { repeating = true })
     hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd("brightnessctl s 5%+"),                           { repeating = true })
     hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl s 5%-"),                           { repeating = true })

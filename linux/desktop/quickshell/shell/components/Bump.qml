@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Shapes
+import Quickshell
 import qs.config
 
 // A box growing out of the bottom or right border, for windows above the frame.
@@ -13,6 +14,18 @@ Shape {
     property real center
     property real length
     property real depth
+
+    // The box sits in the middle of this screen's edge.
+    property ShellScreen screen
+
+    readonly property Seam seam: Seam {
+
+        readonly property real middle: root.screen ? (root.edge === "right" ? root.screen.height : root.screen.width) / 2 : 0
+        readonly property real reach: root.length / 2 + Math.min(Theme.radius, root.depth / 2)
+
+        screen: root.screen
+        spans: root.visible && root.depth > 0 ? [{ edge: root.edge, from: middle - reach, to: middle + reach }] : []
+    }
 
     readonly property string outline: {
         const d = Math.max(0, depth);

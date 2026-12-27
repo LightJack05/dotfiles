@@ -44,6 +44,7 @@ PanelWindow {
 
     CornerBump {
         anchors.fill: parent
+        screen: window.screen
         topEdge: window.topEdge
         base: window.base
         boxWidth: box.width

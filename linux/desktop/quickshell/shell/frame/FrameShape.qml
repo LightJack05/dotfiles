@@ -1,6 +1,8 @@
 import QtQuick
 import QtQuick.Shapes
+import Quickshell
 import qs.config
+import qs.services
 
 // Border, bar and popout as one outline, so they share one translucent fill.
 Shape {
@@ -12,15 +14,44 @@ Shape {
     property real popoutRight
     property real popoutDepth
 
+    required property ShellScreen screen
+
     preferredRendererType: Shape.CurveRenderer
 
-    readonly property string hole: {
+    // Along an edge from a to b, skipping what is attached there.
+    function edge(spans: var, a: real, b: real, at: var): string {
+        const forward = b > a;
+        const ahead = (p, q) => forward ? p > q : p < q;
+        let path = "";
+        let position = a;
+        for (const span of [...spans].sort((s, t) => forward ? s.from - t.from : t.to - s.to)) {
+            const start = forward ? span.from : span.to;
+            const end = forward ? span.to : span.from;
+            if (!ahead(end, position) || !ahead(b, start))
+                continue;
+            if (ahead(start, position))
+                path += `L ${at(start)} `;
+            position = ahead(end, b) ? b : end;
+            path += `M ${at(position)} `;
+        }
+        return position === b ? path : path + `L ${at(b)} `;
+    }
+
+    // The inside of the frame, once around. Where something is attached, the
+    // outline is open and the corners are square, so that only straight edges
+    // meet: two rounded ones would leave a hairline.
+    function trace(open: bool): string {
+        const tops = Seams.on(screen.name, "top");
+        const rights = Seams.on(screen.name, "right");
+        const bottoms = Seams.on(screen.name, "bottom");
         const R = Theme.radius;
         const left = Theme.border;
         const top = Theme.barHeight;
         const right = width - Theme.border;
         const bottom = height - Theme.border;
         const arc = (r, sweep, x, y) => `A ${r} ${r} 0 0 ${sweep} ${x} ${y} `;
+        const covers = (spans, p) => spans.some(s => s.from <= p && p <= s.to);
+        const square = (cx, cy, x, y) => open ? `M ${x} ${y} ` : `L ${cx} ${cy} L ${x} ${y} `;
 
         const depth = Math.max(0, popoutDepth);
         const x0 = popoutLeft;
@@ -30,14 +61,20 @@ Shape {
 
         // Left side, going right along the top edge.
         let path;
+        let topFrom = left + R;
+        // Where the left and the right edge start below the corner.
+        let startLow;
         const gapLeft = x0 - left;
         if (depth > 0 && gapLeft <= 0) {
             const corner = Math.min(R, -gapLeft);
-            path = `M ${left} ${low + corner} ` + arc(corner, 1, left + corner, low);
+            startLow = low + corner;
+            path = `M ${left} ${startLow} ` + arc(corner, 1, left + corner, low);
         } else {
             // A narrow gap leaves less room for its rounded corners.
             const corner = depth > 0 ? Math.min(R, gapLeft / 2) : R;
-            path = `M ${left} ${top + corner} ` + arc(corner, 1, left + corner, top);
+            startLow = top + corner;
+            topFrom = left + corner;
+            path = `M ${left} ${startLow} ` + arc(corner, 1, left + corner, top);
             if (depth > 0) {
                 const c = Math.min(r, gapLeft / 2);
                 path += `L ${x0 - c} ${top} ` + arc(c, 1, x0, top + c) + `L ${x0} ${low - c} ` + arc(c, 0, x0 + c, low);
@@ -46,22 +83,31 @@ Shape {
 
         // Right side, the same mirrored.
         const gapRight = right - x1;
+        let rightLow;
         if (depth > 0 && gapRight <= 0) {
             const corner = Math.min(R, -gapRight);
             path += `L ${right - corner} ${low} ` + arc(corner, 1, right, low + corner);
+            rightLow = low + corner;
         } else {
             if (depth > 0) {
                 const c = Math.min(r, gapRight / 2);
                 path += `L ${x1 - c} ${low} ` + arc(c, 0, x1, low - c) + `L ${x1} ${top + c} ` + arc(c, 1, x1 + c, top);
+                topFrom = x1 + c;
             }
             const corner = depth > 0 ? Math.min(R, gapRight / 2) : R;
-            path += `L ${right - corner} ${top} ` + arc(corner, 1, right, top + corner);
+            path += edge(open ? tops : [], topFrom, right - corner, x => `${x} ${top}`);
+            path += covers(tops, right) ? square(right, top, right, top + corner) : arc(corner, 1, right, top + corner);
+            rightLow = top + corner;
         }
 
-        path += `L ${right} ${bottom - R} ` + arc(R, 1, right - R, bottom);
-        path += `L ${left + R} ${bottom} ` + arc(R, 1, left, bottom - R) + "Z";
-        return path;
+        path += edge(open ? rights : [], rightLow, bottom - R, y => `${right} ${y}`);
+        path += covers(rights, bottom) ? square(right, bottom, right - R, bottom) : arc(R, 1, right - R, bottom);
+        path += edge(open ? bottoms : [], right - R, left + R, x => `${x} ${bottom}`) + arc(R, 1, left, bottom - R);
+        return path + `L ${left} ${startLow} `;
     }
+
+    readonly property string hole: trace(false) + "Z"
+    readonly property string outline: trace(true)
 
     ShapePath {
         fillColor: Theme.frame
@@ -79,7 +125,7 @@ Shape {
         strokeWidth: 1
 
         PathSvg {
-            path: root.hole
+            path: root.outline
         }
     }
 }

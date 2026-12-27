@@ -10,8 +10,16 @@ Singleton {
 
     property bool available: false
     property real value: 0
+    property bool loaded: false
 
     readonly property int icon: value > 0.6 ? 0xf00e0 : value > 0.25 ? 0xf00df : 0xf00de
+
+    // Somebody changed the brightness: the user here, or another program.
+    signal adjusted(value: real)
+
+    // The last change came from automatic brightness.
+    property bool automatic: false
+    property var followed: []
 
     // Percentage still to be set, or -1.
     property int pending: -1
@@ -21,6 +29,16 @@ Singleton {
             return;
         // Keep the screen readable at the lower end.
         pending = Math.max(1, Math.min(100, Math.round(target * 100)));
+        followed = [];
+        adjusted(pending / 100);
+        apply();
+    }
+
+    // For automatic brightness.
+    function follow(percent: int): void {
+        pending = percent;
+        // Reading back lags behind, so remember the latest few.
+        followed = [...followed.slice(-5), percent];
         apply();
     }
 
@@ -52,8 +70,17 @@ Singleton {
             onStreamFinished: {
                 const fields = text.split("\n")[0].split(",");
                 root.available = fields.length >= 5 && Number(fields[4]) > 0;
-                if (root.available)
-                    root.value = Number(fields[2]) / Number(fields[4]);
+                if (!root.available)
+                    return;
+                const value = Number(fields[2]) / Number(fields[4]);
+                const known = root.loaded;
+                root.loaded = true;
+                if (Math.abs(value - root.value) < 0.004)
+                    return;
+                root.automatic = root.followed.some(p => Math.abs(p / 100 - value) < 0.006);
+                root.value = value;
+                if (known && !root.automatic && !setter.running && root.pending < 0)
+                    root.adjusted(value);
             }
         }
     }
