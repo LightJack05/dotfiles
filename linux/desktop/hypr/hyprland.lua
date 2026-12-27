@@ -118,28 +118,24 @@ hl.config({
     }
 })
 
-hl.curve("linear",             { type = "bezier", points = { {0, 0},         {1, 1}       } })
-hl.curve("catppuccin_standard",{ type = "bezier", points = { {0.25, 0.1},    {0.25, 1}    } })
-hl.curve("catppuccin_decel",   { type = "bezier", points = { {0.05, 0.7},    {0.1, 1}     } })
-hl.curve("catppuccin_accel",   { type = "bezier", points = { {0.3, 0},       {0.8, 0.15}  } })
-hl.curve("soft_overshot",      { type = "bezier", points = { {0.1, 0.9},     {0.15, 1.05} } })
-hl.curve("soft_curve",         { type = "bezier", points = { {0.26, 0.26},   {0.15, 1}    } })
-hl.curve("swipe_in",           { type = "bezier", points = { {0.25, 0.1},    {0.25, 1}    } })
-hl.curve("swipe_out",          { type = "bezier", points = { {0.3, 0},       {0.8, 0.15}  } })
+-- The curves and times of the shell (quickshell/shell/config/Theme.qml): things
+-- arrive with a bounce and leave quickly without one. With x at thirds, a bezier
+-- is the same as Qt's OutBack with overshoot s = 3 * (y1 - 1), or OutCubic for 0.
+hl.curve("bounce",     { type = "bezier", points = { {1/3, 1.4333}, {2/3, 1} } })
+-- For long distances, where the full bounce would shoot too far.
+hl.curve("softBounce", { type = "bezier", points = { {1/3, 1.3},    {2/3, 1} } })
+hl.curve("leave",      { type = "bezier", points = { {1/3, 1},      {2/3, 1} } })
 
-hl.animation({ leaf = "windows",       enabled = true,  speed = 1.5, bezier = "swipe_in",         style = "slide"       })
-hl.animation({ leaf = "windowsIn",     enabled = true,  speed = 1,   bezier = "swipe_in",         style = "slide"       })
-hl.animation({ leaf = "windowsOut",    enabled = true,  speed = 1,   bezier = "swipe_out",        style = "slide"       })
-hl.animation({ leaf = "windowsMove",   enabled = true,  speed = 1,   bezier = "catppuccin_decel", style = "popin 40%"   })
-hl.animation({ leaf = "fade",          enabled = true,  speed = 5,   bezier = "soft_curve"                              })
-hl.animation({ leaf = "fadeIn",        enabled = false, speed = 1.3, bezier = "swipe_in"                                })
-hl.animation({ leaf = "layersIn",      enabled = true,  speed = 0.8, bezier = "swipe_in",         style = "slide"       })
-hl.animation({ leaf = "layersOut",     enabled = true,  speed = 0.6, bezier = "swipe_out",        style = "slide"       })
-hl.animation({ leaf = "fadeLayersIn",  enabled = true,  speed = 1,   bezier = "swipe_in"                                })
-hl.animation({ leaf = "fadeLayersOut", enabled = true,  speed = 0.8, bezier = "soft_curve"                              })
-hl.animation({ leaf = "workspaces",    enabled = true,  speed = 0.8, bezier = "catppuccin_decel", style = "slide 50%"   })
-hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 0.8, bezier = "swipe_in",       style = "slidevert 50%" })
-hl.animation({ leaf = "border",        enabled = true,  speed = 3,   bezier = "soft_curve"                              })
+-- Speeds are in tenths of a second.
+hl.animation({ leaf = "windowsIn",        enabled = true, speed = 2.8, bezier = "bounce",     style = "popin 85%" })
+hl.animation({ leaf = "windowsOut",       enabled = true, speed = 1.6, bezier = "leave",      style = "popin 85%" })
+hl.animation({ leaf = "windowsMove",      enabled = true, speed = 2.8, bezier = "softBounce" })
+hl.animation({ leaf = "layersIn",         enabled = true, speed = 2.8, bezier = "bounce",     style = "popin 85%" })
+hl.animation({ leaf = "layersOut",        enabled = true, speed = 1.6, bezier = "leave",      style = "popin 85%" })
+hl.animation({ leaf = "workspaces",       enabled = true, speed = 3.4, bezier = "softBounce", style = "slide" })
+hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 3.4, bezier = "softBounce", style = "slidevert" })
+hl.animation({ leaf = "fade",             enabled = true, speed = 1.6, bezier = "leave" })
+hl.animation({ leaf = "border",           enabled = true, speed = 1.6, bezier = "leave" })
 
 hl.config({
     dwindle = {
@@ -164,7 +160,8 @@ hl.gesture({
 hl.config({
     misc = {
         force_default_wallpaper = 2,
-        animate_manual_resizes  = true,
+        -- Dragged windows stick to the pointer instead of bouncing after it.
+        animate_manual_resizes  = false,
     },
 })
 
