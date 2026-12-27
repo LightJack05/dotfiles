@@ -1,12 +1,21 @@
 { pkgs, config, ... }:
 
 {
-  # The desktop shell. Not started with the session yet: waybar stays until the
-  # shell replaces it. Try it with ./try.sh.
   programs.quickshell = {
     enable = true;
     package = config.lib.nixGL.wrap pkgs.quickshell;
     configs.desktop = ./shell;
     activeConfig = "desktop";
+    systemd.enable = true;
   };
+  systemd.user.services.quickshell.Unit = {
+    PartOf = [ "graphical-session.target" ];
+    ConditionEnvironment = "WAYLAND_DISPLAY";
+    X-Restart-Triggers = [ "${./shell}" ];
+  };
+
+  home.packages = [
+    (config.lib.nixGL.wrap pkgs.pavucontrol) # opened from the sound popout
+    pkgs.bluetui # pairs new devices, opened from the bluetooth popout
+  ];
 }

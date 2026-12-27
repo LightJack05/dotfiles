@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Runs the shell from this checkout in place of waybar, reloading on every save.
-# Ctrl+C brings waybar back. Needs no ./apply.sh.
+# Runs the shell from this checkout, reloading on every save. Ctrl+C brings the
+# installed bar back. Needs no ./apply.sh.
 set -euo pipefail
 
 here="$(dirname "$(realpath "$0")")"
@@ -12,6 +12,11 @@ package="$(NIXPKGS_ALLOW_UNFREE=1 nix build --impure --no-link --print-out-paths
 # Same rule as in hyprland.lua, for sessions that don't have it yet.
 hyprctl eval 'hl.layer_rule({ name = "layerrule-quickshell", blur = true, ignore_alpha = 0, no_anim = true, match = { namespace = "quickshell" } })' >/dev/null
 
-trap 'systemctl --user start waybar' EXIT
-systemctl --user stop waybar
+# The installed shell, or waybar where the shell isn't installed yet.
+bar=waybar
+if systemctl --user cat quickshell.service &>/dev/null; then
+    bar=quickshell
+fi
+trap 'systemctl --user start "$bar"' EXIT
+systemctl --user stop "$bar"
 "$package/bin/quickshell" -p "$here/shell"

@@ -16,8 +16,8 @@
           "hyprmonitormanager"
           "hyprpaper"
           "network-manager-applet"
+          "quickshell"
           "swaync"
-          "waybar"
         ]
         (_: {
           # Always restart, also on a clean exit: apps exit that way when the
@@ -42,7 +42,7 @@
             PartOf = [ "graphical-session.target" ];
             After = [
               "graphical-session.target"
-              "waybar.service" # provides the tray
+              "quickshell.service" # provides the tray
             ];
             ConditionEnvironment = "WAYLAND_DISPLAY";
           };

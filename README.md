@@ -24,7 +24,7 @@ The config is split into profiles, each building on the previous one:
 |------------|----------|
 | `minimal`  | zsh, git and a few basic CLI tools |
 | `headless` | `minimal` plus tmux, nvim, ssh, snx and CLI/dev tooling |
-| `desktop`  | `headless` plus Hyprland, waybar, kitty, theming and GUI apps |
+| `desktop`  | `headless` plus Hyprland, quickshell, kitty, theming and GUI apps |
 | `macos-minimal` | `headless` plus kitty, GUI apps and fonts; changes nothing about macOS itself |
 | `macos`    | `macos-minimal` plus a Linux-style keyboard (Karabiner + `us_custom` layout), LinearMouse and macOS defaults; stock macOS window manager |
 | `macos-desktop` | `macos` plus AeroSpace (tiling), SketchyBar, Raycast and Shottr: a Hyprland-like desktop |

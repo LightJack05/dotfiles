@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
+import qs.services
 
 // Invisible window that keeps applications off one screen edge.
 PanelWindow {
@@ -8,6 +9,7 @@ PanelWindow {
     required property int size
 
     WlrLayershell.namespace: "quickshell-space"
+    visible: Visibility.shown
     color: "transparent"
     mask: Region {}
     exclusiveZone: size

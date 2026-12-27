@@ -36,6 +36,7 @@ Scope {
         id: window
 
         screen: root.modelData
+        visible: Visibility.shown
         color: "transparent"
         exclusionMode: ExclusionMode.Ignore
         WlrLayershell.namespace: "quickshell"
