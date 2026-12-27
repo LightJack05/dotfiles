@@ -2,6 +2,9 @@ import QtQuick
 import qs.config
 
 Text {
+    // Fade when the color changes.
+    property bool fades: true
+
     color: Theme.text
     font.family: Theme.font
     font.pixelSize: Theme.fontSize
@@ -11,6 +14,7 @@ Text {
     textFormat: Text.PlainText
 
     Behavior on color {
+        enabled: fades
         ColorAnimation { duration: Theme.quick }
     }
 }

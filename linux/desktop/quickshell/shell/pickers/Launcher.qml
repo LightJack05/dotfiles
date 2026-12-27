@@ -21,6 +21,7 @@ Item {
     property string result: ""
 
     readonly property var apps: DesktopEntries.applications.values.filter(e => !e.noDisplay).map(entry => ({
+        id: entry.id,
         entry,
         name: entry.name.toLowerCase(),
         words: [entry.genericName, ...entry.keywords].join(" ").toLowerCase(),
@@ -88,7 +89,8 @@ Item {
         id: list
         height: parent.height
         visible: !root.calculating
-        model: root.found
+        results: root.found
+        key: "id"
         onPicked: root.accept()
 
         delegate: ResultRow {
@@ -115,6 +117,7 @@ Item {
                 text: entry.modelData.entry.name
                 font.pixelSize: 14
                 color: entry.current ? Theme.accentText : Theme.text
+                fades: false
             }
             Label {
                 anchors.left: name.right
@@ -127,6 +130,7 @@ Item {
                 font.pixelSize: 11
                 elide: Text.ElideRight
                 color: entry.current ? Theme.accentText : Theme.textDim
+                fades: false
             }
         }
     }

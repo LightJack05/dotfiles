@@ -16,10 +16,10 @@ Item {
         cursorShape: Qt.PointingHandCursor
         onPositionChanged: event => {
             if (root.list.gate.moved(this, event))
-                root.list.currentIndex = root.index;
+                root.list.select(root.index);
         }
         onClicked: {
-            root.list.currentIndex = root.index;
+            root.list.select(root.index);
             root.list.picked(root.index);
         }
     }

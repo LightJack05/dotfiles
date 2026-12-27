@@ -41,7 +41,8 @@ Item {
         const index = list.currentIndex;
         Quickshell.execDetached(["sh", "-c", 'printf "%s\\t" "$1" | cliphist delete', "sh", clip.id]);
         clips = clips.filter(c => c !== clip);
-        list.currentIndex = Math.min(index, found.length - 1);
+        // After the list has reset itself.
+        Qt.callLater(() => list.select(Math.max(0, Math.min(index, found.length - 1))));
     }
 
     implicitWidth: 640
@@ -75,7 +76,8 @@ Item {
     ResultList {
         id: list
         height: parent.height
-        model: root.found
+        results: root.found
+        key: "id"
         onPicked: root.accept()
 
         delegate: ResultRow {
@@ -95,6 +97,7 @@ Item {
                 elide: Text.ElideRight
                 maximumLineCount: 1
                 color: entry.current ? Theme.accentText : Theme.text
+                fades: false
             }
 
             Loader {
@@ -125,6 +128,7 @@ Item {
                         height: parent.height
                         text: entry.modelData.image
                         color: entry.current ? Theme.accentText : Theme.textDim
+                        fades: false
                     }
                 }
             }

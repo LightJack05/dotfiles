@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import qs.components
 import qs.config
 import qs.services
@@ -34,8 +35,10 @@ Item {
 
     function move(dx: int, dy: int): void {
         const next = grid.currentIndex + dx + dy * columns;
-        if (next >= 0 && next < found.length)
+        if (next >= 0 && next < found.length) {
+            grid.gliding = true;
             grid.currentIndex = next;
+        }
     }
 
     function accept(): void {
@@ -64,15 +67,28 @@ Item {
         cellWidth: root.cell
         cellHeight: root.cell
         boundsBehavior: Flickable.StopAtBounds
-        highlightMoveDuration: Theme.quick
+        highlightMoveDuration: gliding ? Theme.quick : 0
         highlight: Rectangle {
             radius: Theme.radiusSmall
             color: Theme.accent
         }
-        model: root.found
-        onModelChanged: {
+        model: ScriptModel {
+            values: root.found
+            objectProp: "char"
+        }
+
+        function reset(): void {
+            gliding = false;
             currentIndex = 0;
             positionViewAtBeginning();
+        }
+
+        property bool gliding: false
+
+        Connections {
+            target: root
+
+            function onFoundChanged(): void { Qt.callLater(grid.reset); }
         }
 
         delegate: Item {
