@@ -4,6 +4,7 @@
 
 import Quickshell
 import qs.frame
+import qs.music
 import qs.notifications
 import qs.osd
 import qs.pickers
@@ -14,6 +15,14 @@ ShellRoot {
 
         Frame {}
     }
+
+    Variants {
+        model: Quickshell.screens
+
+        Wave {}
+    }
+
+    PlayerWindow {}
 
     OsdWindow {}
 

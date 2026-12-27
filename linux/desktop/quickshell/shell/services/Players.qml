@@ -16,6 +16,39 @@ Singleton {
     property bool lingering: false
     // Set by the open music popout.
     property bool held: false
+
+    // Show a card when a track starts by itself.
+    property alias announce: settings.announce
+    // Let the border move to the music on empty workspaces.
+    property alias wave: settings.wave
+
+    function time(seconds: real): string {
+        const s = Math.max(0, Math.floor(seconds));
+        return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    }
+
+    FileView {
+        path: Quickshell.statePath("music.json")
+        blockLoading: true
+        printErrors: false
+        onAdapterUpdated: writeAdapter()
+
+        JsonAdapter {
+            id: settings
+            property bool announce: true
+            property bool wave: true
+        }
+    }
+
+    // Until something plays, any player will do.
+    Connections {
+        target: Mpris.players
+
+        function onValuesChanged(): void {
+            if (!root.player)
+                root.player = Mpris.players.values[0] ?? null;
+        }
+    }
     readonly property bool visible: player !== null && (playing || lingering || held)
 
     readonly property string artUrl: player?.trackArtUrl ?? ""
@@ -41,8 +74,7 @@ Singleton {
             player = active;
     }
     Component.onCompleted: {
-        if (active)
-            player = active;
+        player = active ?? Mpris.players.values[0] ?? null;
     }
 
     onPlayingChanged: {

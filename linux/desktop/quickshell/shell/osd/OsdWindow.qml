@@ -5,19 +5,20 @@ import qs.components
 import qs.config
 import qs.services
 
-// The slider that grows out of the bottom border for a moment. It has its own
+// The slider or track that grows out of the bottom border for a moment. It has its own
 // layer above fullscreen windows, where the rest of the shell is hidden.
 PanelWindow {
     id: window
 
     readonly property bool volume: Osd.kind === "volume"
+    readonly property bool track: Osd.kind === "track"
     readonly property real value: volume ? Audio.volume : Brightness.value
 
     // Without the border, grow out of the screen edge.
     readonly property int base: Monitors.covered(screen) ? 0 : Theme.border
 
-    readonly property int boxWidth: 300
-    readonly property int boxHeight: 56
+    readonly property int boxWidth: track ? 380 : 300
+    readonly property int boxHeight: track ? 72 : 56
     readonly property real depth: reveal.value
 
     Reveal {
@@ -45,7 +46,64 @@ PanelWindow {
         depth: window.depth
     }
 
+    Item {
+        visible: window.track
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: parent.height - window.base - window.depth
+        width: window.boxWidth
+        height: window.boxHeight
+
+        Cover {
+            id: cover
+            x: 12
+            anchors.verticalCenter: parent.verticalCenter
+            width: 48
+            height: 48
+            radius: Theme.radiusSmall
+        }
+        Column {
+            anchors.left: cover.right
+            anchors.leftMargin: 12
+            anchors.right: action.left
+            anchors.rightMargin: 12
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 2
+
+            Label {
+                width: parent.width
+                text: Players.player?.trackTitle ?? ""
+                font.pixelSize: 14
+                elide: Text.ElideRight
+            }
+            Label {
+                width: parent.width
+                text: Players.player?.trackArtist || Players.player?.identity || ""
+                color: Theme.textDim
+                font.pixelSize: 12
+                elide: Text.ElideRight
+            }
+        }
+        Rectangle {
+            id: action
+            anchors.right: parent.right
+            anchors.rightMargin: 16
+            anchors.verticalCenter: parent.verticalCenter
+            width: 34
+            height: 34
+            radius: 17
+            color: Players.tint
+
+            Icon {
+                anchors.centerIn: parent
+                code: Osd.action
+                font.pixelSize: 18
+                color: Theme.accentText
+            }
+        }
+    }
+
     Row {
+        visible: !window.track
         anchors.horizontalCenter: parent.horizontalCenter
         // Moves with the box.
         y: parent.height - window.base - window.depth + (window.boxHeight - height) / 2

@@ -131,24 +131,28 @@ PanelWindow {
                 tint: current === PowerProfile.PowerSaver ? Theme.green : Theme.orange
                 onClicked: PowerProfiles.profile = profiles[(profiles.indexOf(current) + 1) % profiles.length]
             }
-        }
-
-        Tile {
-            id: wallpaper
-            visible: Wallpapers.available
-            anchors.top: tiles.bottom
-            anchors.topMargin: tiles.spacing
-            x: Theme.padding
-            width: tiles.width
-            icon: 0xf0e09
-            title: "Next wallpaper"
-            subtitle: Wallpapers.title
-            onClicked: Wallpapers.next()
+            Tile {
+                width: tiles.tileWidth
+                icon: 0xf147d
+                title: "Music wave"
+                subtitle: Players.wave ? "Without windows" : "Off"
+                active: Players.wave
+                tint: Theme.teal
+                onClicked: Players.wave = !Players.wave
+            }
+            Tile {
+                visible: Wallpapers.available
+                width: tiles.tileWidth
+                icon: 0xf0e09
+                title: "Next wallpaper"
+                subtitle: Wallpapers.title
+                onClicked: Wallpapers.next()
+            }
         }
 
         Header {
             id: header
-            anchors.top: wallpaper.visible ? wallpaper.bottom : tiles.bottom
+            anchors.top: tiles.bottom
             anchors.topMargin: 16
             x: Theme.padding
             width: tiles.width

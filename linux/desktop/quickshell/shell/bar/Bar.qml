@@ -6,6 +6,7 @@ import Quickshell.Services.UPower
 import qs.components
 import qs.config
 import qs.frame
+import qs.music
 import qs.services
 
 Item {
@@ -57,7 +58,19 @@ Item {
             popout: "Music"
             tint: Players.tint
 
-            Icon { height: parent.height; code: Players.playing ? 0xf075a : 0xf03e4; color: Players.tint }
+            Icon { height: parent.height; visible: !Players.playing; code: 0xf03e4; color: Players.tint }
+            Item {
+                id: bars
+                width: 16
+                height: parent.height
+                visible: Players.playing
+
+                MiniBars {
+                    screen: root.screen
+                    place: bars
+                    shown: music.visible && Visibility.shown && !Monitors.covered(root.screen)
+                }
+            }
             Label {
                 height: parent.height
                 visible: music.room > 40

@@ -13,7 +13,7 @@ package="$(NIXPKGS_ALLOW_UNFREE=1 nix build --impure --no-link --print-out-paths
 hyprctl eval 'hl.layer_rule({ name = "layerrule-quickshell", blur = true, xray = true, ignore_alpha = 0, no_anim = true, match = { namespace = "quickshell" } })' >/dev/null
 
 # The keybinds for the shell, likewise. Reloading Hyprland drops them again.
-for bind in "SPACE apps" "V clipboard" "period emoji" "n notifications"; do
+for bind in "SPACE apps" "V clipboard" "period emoji" "n notifications" "P player"; do
     read -r key picker <<<"$bind"
     hyprctl eval "hl.unbind(\"SUPER + $key\"); hl.bind(\"SUPER + $key\", hl.dsp.global(\"quickshell:$picker\"))" >/dev/null
 done
@@ -31,6 +31,6 @@ fi
 trap 'systemctl --user start "${services[@]}"; hyprctl reload >/dev/null' EXIT
 systemctl --user stop "${services[@]}"
 # Tools that may not be installed yet.
-tools="$(nix build --no-link --print-out-paths --inputs-from "$repo" nixpkgs#libqalculate nixpkgs#wtype)"
+tools="$(nix build --no-link --print-out-paths --inputs-from "$repo" nixpkgs#libqalculate nixpkgs#wtype nixpkgs#cava)"
 while read -r tool; do PATH="$tool/bin:$PATH"; done <<<"$tools"
 "$package/bin/quickshell" -p "$here/shell"
