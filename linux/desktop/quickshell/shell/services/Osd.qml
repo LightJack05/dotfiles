@@ -60,7 +60,7 @@ Singleton {
         target: Brightness
 
         function onValueChanged(): void {
-            if (root.brightnessSettled)
+            if (root.brightnessSettled && !Brightness.automatic)
                 root.flash("brightness");
             root.brightnessSettled = true;
         }

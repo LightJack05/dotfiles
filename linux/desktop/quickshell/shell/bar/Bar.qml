@@ -136,7 +136,7 @@ Item {
             popout: "Backlight"
             onScrolled: steps => Brightness.change(steps * 0.05)
 
-            Icon { height: parent.height; code: Brightness.icon }
+            Icon { height: parent.height; code: AutoBrightness.active ? 0xf00e1 : Brightness.icon }
             Label { height: parent.height; text: `${Math.round(Brightness.value * 100)}%` }
         }
 
