@@ -6,7 +6,8 @@ import qs.components
 import qs.config
 import qs.services
 
-// One notification. Clicking opens it, the cross dismisses it.
+// One notification. Clicking opens it, the cross or a middle click (tapping with
+// three fingers) dismisses it.
 Rectangle {
     id: root
 
@@ -57,9 +58,10 @@ Rectangle {
     // Below the buttons, whose clicks must not count for the card as well.
     MouseArea {
         anchors.fill: parent
-        onClicked: {
+        acceptedButtons: Qt.LeftButton | Qt.MiddleButton
+        onClicked: event => {
             // Invoking closes the notification by itself.
-            if (root.mainAction)
+            if (root.mainAction && event.button === Qt.LeftButton)
                 root.mainAction.invoke();
             else
                 root.notification?.dismiss();

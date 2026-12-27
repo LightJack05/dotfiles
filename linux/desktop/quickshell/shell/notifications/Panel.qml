@@ -33,8 +33,7 @@ PanelWindow {
         NumberAnimation {
             duration: window.open ? Theme.morphDuration : Theme.closeDuration
             easing.type: window.open ? Easing.OutBack : Easing.OutCubic
-            // It is wide, so a little goes a long way.
-            easing.overshoot: 0.7
+            easing.overshoot: Theme.overshoot
         }
     }
 
