@@ -132,8 +132,9 @@ hl.animation({ leaf = "windowsOut",       enabled = true, speed = 1.6, bezier = 
 hl.animation({ leaf = "windowsMove",      enabled = true, speed = 2.8, bezier = "softBounce" })
 hl.animation({ leaf = "layersIn",         enabled = true, speed = 2.8, bezier = "bounce",     style = "popin 85%" })
 hl.animation({ leaf = "layersOut",        enabled = true, speed = 1.6, bezier = "leave",      style = "popin 85%" })
-hl.animation({ leaf = "workspaces",       enabled = true, speed = 3.4, bezier = "softBounce", style = "slide" })
-hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 3.4, bezier = "softBounce", style = "slidevert" })
+-- Switching happens all the time, so it only hints at the direction.
+hl.animation({ leaf = "workspaces",       enabled = true, speed = 1.6, bezier = "bounce",     style = "slidefade 12%" })
+hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 1.6, bezier = "bounce",     style = "slidefadevert 12%" })
 hl.animation({ leaf = "fade",             enabled = true, speed = 1.6, bezier = "leave" })
 hl.animation({ leaf = "border",           enabled = true, speed = 1.6, bezier = "leave" })
 
