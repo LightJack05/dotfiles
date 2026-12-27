@@ -183,7 +183,9 @@ hl.layer_rule({
     -- Blur only the wallpaper, not the windows. Otherwise the parts above windows
     -- have another color than the bar.
     xray         = true,
-    ignore_alpha = 0,
+    -- Not behind the faint pixels of smoothed edges, where the blur would cover
+    -- the border below. Must stay under the opacity of the frame.
+    ignore_alpha = 0.3,
     no_anim      = true,
     match        = { namespace = "quickshell" },
 })

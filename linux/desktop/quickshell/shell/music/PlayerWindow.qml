@@ -87,6 +87,7 @@ PanelWindow {
 
     Bump {
         anchors.fill: parent
+        screen: window.screen
         base: window.base
         center: width / 2
         length: window.boxWidth

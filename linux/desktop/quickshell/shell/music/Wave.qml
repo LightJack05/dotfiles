@@ -42,12 +42,18 @@ PanelWindow {
     // Not on the wallpaper's layers: the blur of the whole shell is made from
     // those and would have to be redone for every frame.
     WlrLayershell.layer: WlrLayer.Top
-    implicitHeight: 190
+    implicitHeight: 250
 
     anchors {
         bottom: true
         left: true
         right: true
+    }
+
+    Seam {
+        id: seam
+        screen: window.modelData
+        spans: window.visible ? [{ edge: "bottom", from: 0, to: window.modelData.width }] : []
     }
 
     Shape {
@@ -61,7 +67,8 @@ PanelWindow {
             const all = [...levels].reverse().concat(levels);
             const left = Theme.border + Theme.radius;
             const step = (width - 2 * left) / (all.length - 1);
-            const y = i => ground - all[i] * 165 * rise.value * Math.sin(Math.PI * i / (all.length - 1)) ** 0.6;
+            // One pixel up, so that the line stays off the border.
+            const y = i => ground - 1 - all[i] * 220 * rise.value * Math.sin(Math.PI * i / (all.length - 1)) ** 0.6;
             let path = `M ${left} ${ground} `;
             // Curves through the middle between two points are smooth.
             for (let i = 0; i < all.length - 1; i++)
@@ -75,7 +82,7 @@ PanelWindow {
         ShapePath {
             strokeWidth: -1
             fillGradient: LinearGradient {
-                y1: shape.ground - 150
+                y1: shape.ground - 200
                 y2: shape.ground
                 GradientStop { position: 0; color: Qt.alpha(Players.tint, 0.75) }
                 GradientStop { position: 1; color: Theme.frame }
