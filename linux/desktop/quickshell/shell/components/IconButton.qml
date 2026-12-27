@@ -31,6 +31,8 @@ Rectangle {
     }
 
     TapHandler {
+        // Keeps the click from what is below.
+        gesturePolicy: TapHandler.ReleaseWithinBounds
         onTapped: root.clicked()
     }
 }

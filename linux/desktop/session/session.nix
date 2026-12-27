@@ -18,7 +18,6 @@
           "hyprpaper"
           "network-manager-applet"
           "quickshell"
-          "swaync"
         ]
         (_: {
           # Always restart, also on a clean exit: apps exit that way when the

@@ -4,6 +4,7 @@
 
 import Quickshell
 import qs.frame
+import qs.notifications
 import qs.osd
 import qs.pickers
 
@@ -17,4 +18,8 @@ ShellRoot {
     OsdWindow {}
 
     PickerWindow {}
+
+    Panel {}
+
+    Toasts {}
 }

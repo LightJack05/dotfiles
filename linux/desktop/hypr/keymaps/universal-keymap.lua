@@ -5,7 +5,6 @@ function M.setup()
     local fileManager = "thunar"
     local browser     = "firefox"
     local lockscreen  = "pidof hyprlock || hyprlock"
-    local notificationAgent  = "swaync-client -t"
     local colorpicker        = "hyprpicker | wl-copy"
     local screenShot         = [[grim -g "$(slurp -d)" - | satty --filename - --actions-on-enter save-to-clipboard --copy-command 'wl-copy' --early-exit]]
 
@@ -94,7 +93,7 @@ function M.setup()
     hl.bind("SUPER + h",     hl.dsp.focus({ workspace = "-1" }))
     hl.bind("SUPER + l",     hl.dsp.focus({ workspace = "+1" }))
 
-    hl.bind("SUPER + n", hl.dsp.exec_cmd(notificationAgent))
+    hl.bind("SUPER + n", hl.dsp.global("quickshell:notifications"))
 end
 
 return M

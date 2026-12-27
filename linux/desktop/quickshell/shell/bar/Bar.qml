@@ -186,10 +186,20 @@ Item {
         }
 
         Module {
-            // Until the shell has its own notification panel.
-            onClicked: Apps.run("swaync-client -t")
+            onClicked: Notifs.togglePanel()
+            onRightClicked: Notifs.dnd = !Notifs.dnd
 
-            Icon { height: parent.height; code: 0xf009c }
+            Icon {
+                height: parent.height
+                code: Notifs.dnd ? 0xf009b : Notifs.unread > 0 ? 0xf009a : 0xf009c
+                color: Notifs.dnd ? Theme.purple : Notifs.unread > 0 ? Theme.accent : Theme.text
+            }
+            Label {
+                height: parent.height
+                visible: Notifs.unread > 0
+                text: Notifs.unread
+                color: Notifs.dnd ? Theme.purple : Theme.accent
+            }
         }
     }
 }
