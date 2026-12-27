@@ -4,7 +4,7 @@ function M.setup()
     local terminal    = "kitty"
     local fileManager = "thunar"
     local browser     = "firefox"
-    local lockscreen  = "pidof hyprlock || hyprlock"
+    local lockscreen  = "lock-screen || hyprlock"
     local colorpicker        = "hyprpicker | wl-copy"
     local screenShot         = [[grim -g "$(slurp -d)" - | satty --filename - --actions-on-enter save-to-clipboard --copy-command 'wl-copy' --early-exit]]
 
