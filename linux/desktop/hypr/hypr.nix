@@ -56,7 +56,6 @@ in
       # File manager (SUPER+E) + its thumbnailer
       thunar
       tumbler
-      firefox # SUPER+B + workspace autostart
     ]))
     ++ (with pkgs; [
       wl-clipboard # wl-copy / wl-paste (clipboard + color picker)

@@ -1,0 +1,90 @@
+/* Firefox's own interface as part of the desktop shell: one translucent frame,
+ * like the bar and the border, with the page as a rounded card in it. Mostly
+ * redefines Firefox's design tokens. The --shell-* colors come from
+ * linux/desktop/theme/palette.nix. */
+
+:root {
+  /* Accent and text */
+  --color-accent-primary: var(--shell-accent) !important;
+  --color-accent-primary-hover: color-mix(in srgb, white 12%, var(--shell-accent)) !important;
+  --color-accent-primary-active: color-mix(in srgb, black 12%, var(--shell-accent)) !important;
+  --color-accent-primary-selected: var(--shell-accent) !important;
+  --color-accent-attention: var(--shell-accent) !important;
+  --button-text-color-primary: var(--shell-on-color) !important;
+  --text-color-accent-primary-selected: var(--shell-on-color) !important;
+  --text-color: var(--shell-text) !important;
+  --text-color-deemphasized: var(--shell-text-dim) !important;
+  --link-color: var(--shell-accent) !important;
+  --focus-outline-color: var(--shell-accent) !important;
+  --border-color: var(--shell-outline) !important;
+  --border-color-deemphasized: var(--shell-outline) !important;
+  --card-border-color: var(--shell-outline) !important;
+  --chrome-content-separator-color: transparent !important;
+
+  /* The frame is painted once, on the window. Everything on it is clear. */
+  --toolbox-background-color: transparent !important;
+  --toolbox-background-color-inactive: transparent !important;
+  --toolbox-text-color: var(--shell-text) !important;
+  --toolbox-text-color-inactive: var(--shell-text-dim) !important;
+  --toolbar-background-color: transparent !important;
+  --toolbar-text-color: var(--shell-text) !important;
+  --sidebar-background-color: transparent !important;
+  --sidebar-text-color: var(--shell-text) !important;
+  --sidebar-border-color: transparent !important;
+  --tabs-navbar-separator-color: transparent !important;
+
+  /* Behind a page that is still loading */
+  --tabpanel-background-color: var(--shell-view) !important;
+
+  /* Address bar */
+  --toolbar-field-background-color: var(--shell-raised-clear) !important;
+  --toolbar-field-background-color-focus: var(--shell-raised) !important;
+  --toolbar-field-text-color: var(--shell-text) !important;
+  --toolbar-field-text-color-focus: var(--shell-text) !important;
+  --toolbar-field-border-color: transparent !important;
+  --toolbar-field-border-color-focus: var(--shell-accent) !important;
+
+  /* Tabs: like the workspaces in the bar */
+  --tab-selected-bgcolor: var(--shell-accent) !important;
+  --tab-background-color-selected: var(--shell-accent) !important;
+  --tab-selected-textcolor: var(--shell-on-color) !important;
+  --tab-text-color-selected: var(--shell-on-color) !important;
+  --tab-hover-background-color: var(--shell-hover-clear) !important;
+  --tab-background-color-hover: var(--shell-hover-clear) !important;
+  --tab-border-radius: 8px !important;
+
+  /* Menus and panels */
+  --panel-background-color: var(--shell-raised) !important;
+  --panel-text-color: var(--shell-text) !important;
+  --panel-border-color: var(--shell-outline) !important;
+  --panel-border-radius: 12px !important;
+  --background-color-canvas: var(--shell-window) !important;
+  --background-color-box: var(--shell-raised) !important;
+  --urlbarView-highlight-background: var(--shell-accent) !important;
+  --urlbarView-highlight-color: var(--shell-on-color) !important;
+
+  --toolbarbutton-border-radius: 8px !important;
+
+  background-color: var(--shell-frame) !important;
+}
+
+/* The page as a card, with the shell's border width and corners around it. */
+:root:not([inFullscreen], [inDOMFullscreen]) #tabbrowser-tabbox {
+  margin: 0 4px 4px !important;
+  border-radius: 12px !important;
+  overflow: clip !important;
+}
+
+/* Context menus set the tokens once more on themselves. */
+:is(menupopup, panel):not([type="arrow"]) {
+  --panel-background-color: var(--shell-raised) !important;
+  --panel-text-color: var(--shell-text) !important;
+  --panel-border-color: var(--shell-outline) !important;
+  --panel-border-radius: 12px !important;
+  --panel-padding: 5px !important;
+  --menuitem-border-radius: 8px !important;
+}
+:is(menupopup, panel) > :is(menu, menuitem)[_moz-menuactive]:not([disabled]) {
+  background-color: var(--shell-accent) !important;
+  color: var(--shell-on-color) !important;
+}

@@ -202,8 +202,8 @@ hl.window_rule({
 
 -- Like the shell, blur only the wallpaper, also when floating above windows.
 hl.window_rule({
-    name  = "kittyXray",
-    match = { class = "kitty" },
+    name  = "translucentXray",
+    match = { class = "^(kitty|firefox)$" },
     xray  = true,
 })
 
