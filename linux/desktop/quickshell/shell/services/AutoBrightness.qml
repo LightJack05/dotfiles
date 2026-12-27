@@ -13,7 +13,7 @@ Singleton {
     readonly property bool active: available && settings.enabled
 
     // Light in lux and the brightness for it in percent.
-    readonly property var curve: [[0, 20], [5, 40], [10, 60], [60, 80], [200, 90], [350, 100]]
+    readonly property var curve: [[5, 0], [10, 30], [15, 60], [60, 80], [200, 90], [350, 100]]
 
     property string sensor: ""
     property real scale: 1
