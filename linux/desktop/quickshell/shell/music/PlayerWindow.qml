@@ -9,7 +9,8 @@ import qs.config
 import qs.services
 
 // The big player, growing out of the bottom border with the spectrum behind it.
-// Space plays and pauses, left and right skip.
+// Space plays and pauses, h and l skip, j and k change the volume. The arrow keys
+// do the same.
 PanelWindow {
     id: window
 
@@ -21,7 +22,9 @@ PanelWindow {
     readonly property int boxHeight: 226
 
     onOpenChanged: {
+        // It shows both itself, in the same place.
         Osd.trackCovers += open ? 1 : -1;
+        Osd.volumeCovers += open ? 1 : -1;
         if (open) {
             if (!visible)
                 screen = Quickshell.screens.find(s => s.name === Monitors.focused) ?? Quickshell.screens[0];
@@ -72,16 +75,36 @@ PanelWindow {
 
         Keys.onPressed: event => {
             event.accepted = true;
-            if (event.key === Qt.Key_Escape)
+            switch (event.key) {
+            case Qt.Key_Escape:
                 window.open = false;
-            else if (event.key === Qt.Key_Space && window.player)
-                window.player.togglePlaying();
-            else if (event.key === Qt.Key_Right && window.player?.canGoNext)
-                window.player.next();
-            else if (event.key === Qt.Key_Left && window.player?.canGoPrevious)
-                window.player.previous();
-            else
+                break;
+            case Qt.Key_Space:
+                if (window.player && !event.isAutoRepeat)
+                    window.player.togglePlaying();
+                break;
+            case Qt.Key_H:
+            case Qt.Key_Left:
+                // Holding the key must not race through the playlist.
+                if (window.player?.canGoPrevious && !event.isAutoRepeat)
+                    window.player.previous();
+                break;
+            case Qt.Key_L:
+            case Qt.Key_Right:
+                if (window.player?.canGoNext && !event.isAutoRepeat)
+                    window.player.next();
+                break;
+            case Qt.Key_K:
+            case Qt.Key_Up:
+                Audio.change(0.05);
+                break;
+            case Qt.Key_J:
+            case Qt.Key_Down:
+                Audio.change(-0.05);
+                break;
+            default:
                 event.accepted = false;
+            }
         }
     }
 
@@ -201,8 +224,28 @@ PanelWindow {
                 height: 44
 
                 PlayerButtons {
+                    id: buttons
                     anchors.verticalCenter: parent.verticalCenter
                     size: 36
+                }
+                Row {
+                    anchors.left: buttons.right
+                    anchors.leftMargin: 16
+                    height: parent.height
+                    spacing: 6
+                    visible: Audio.available
+
+                    Icon {
+                        height: parent.height
+                        code: Audio.icon
+                        color: Audio.muted ? Theme.red : Theme.textDim
+                    }
+                    Label {
+                        height: parent.height
+                        text: `${Math.round(Audio.volume * 100)}%`
+                        color: Theme.textDim
+                        font.pixelSize: 12
+                    }
                 }
                 Row {
                     anchors.right: parent.right
