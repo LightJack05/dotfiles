@@ -133,9 +133,22 @@ PanelWindow {
             }
         }
 
+        Tile {
+            id: wallpaper
+            visible: Wallpapers.available
+            anchors.top: tiles.bottom
+            anchors.topMargin: tiles.spacing
+            x: Theme.padding
+            width: tiles.width
+            icon: 0xf0e09
+            title: "Next wallpaper"
+            subtitle: Wallpapers.title
+            onClicked: Wallpapers.next()
+        }
+
         Header {
             id: header
-            anchors.top: tiles.bottom
+            anchors.top: wallpaper.visible ? wallpaper.bottom : tiles.bottom
             anchors.topMargin: 16
             x: Theme.padding
             width: tiles.width
