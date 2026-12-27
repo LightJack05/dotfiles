@@ -1,9 +1,5 @@
 hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
-hl.env("HYPRCURSOR_THEME", "default")
-hl.env("HYPRCURSOR_SIZE", "24")
-hl.env("QT_QPA_PLATFORMTHEME", "kde")
-hl.env("QT_STYLE_OVERRIDE", "breeze")
-hl.env("XCURSOR_SIZE", "24")
+-- The theme and cursor variables come from Home Manager (linux/desktop/theme).
 
 hl.config({
     render = {
