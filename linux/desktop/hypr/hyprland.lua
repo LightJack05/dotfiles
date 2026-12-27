@@ -34,7 +34,7 @@ require("display")
 require("workspace-rules")
 require("keymaps")
 
--- waybar, swaync, hypridle etc. are systemd user services (linux/desktop/session in the
+-- quickshell, hypridle etc. are systemd user services (linux/desktop/session in the
 -- dotfiles). Hyprland itself imports the environment into systemd and starts
 -- graphical-session.target. The polkit agent's unit comes from the OS.
 hl.on("hyprland.start", function()
@@ -182,25 +182,16 @@ hl.layer_rule({
     match     = { namespace = "selection" },
 })
 
+-- The shell animates itself, and its layer covers the whole screen.
 hl.layer_rule({
-    name        = "layerrule-2",
-    blur        = true,
+    name         = "layerrule-quickshell",
+    blur         = true,
+    -- Blur only the wallpaper, not the windows. Otherwise the parts above windows
+    -- have another color than the bar.
+    xray         = true,
     ignore_alpha = 0,
-    match       = { namespace = "wofi" },
-})
-
-hl.layer_rule({
-    name        = "layerrule-3",
-    blur        = true,
-    ignore_alpha = 0,
-    match       = { namespace = "swaync-control-center" },
-})
-
-hl.layer_rule({
-    name        = "layerrule-waybar",
-    blur        = true,
-    ignore_alpha = 0,
-    match       = { namespace = "waybar" },
+    no_anim      = true,
+    match        = { namespace = "quickshell" },
 })
 
 hl.config({

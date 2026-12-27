@@ -1,0 +1,69 @@
+import QtQuick
+import qs.components
+import qs.config
+
+// Quick settings button.
+Rectangle {
+    id: root
+
+    property alias icon: icon.code
+    property alias title: title.text
+    property alias subtitle: subtitle.text
+    property bool active: false
+    property color tint: Theme.accent
+
+    signal clicked
+
+    implicitHeight: 54
+    radius: Theme.radius
+    color: active ? (hover.hovered ? Qt.lighter(tint, 1.1) : tint) : hover.hovered ? Theme.hover : Theme.raised
+    scale: tap.pressed ? 0.95 : 1
+
+    Behavior on color {
+        ColorAnimation { duration: Theme.quick }
+    }
+    Behavior on scale {
+        NumberAnimation { duration: Theme.quick; easing.type: Easing.OutBack; easing.overshoot: 3 }
+    }
+
+    Icon {
+        id: icon
+        x: 14
+        width: 22
+        horizontalAlignment: Text.AlignHCenter
+        anchors.verticalCenter: parent.verticalCenter
+        font.pixelSize: 20
+        color: root.active ? Theme.accentText : Theme.text
+    }
+
+    Column {
+        anchors.left: icon.right
+        anchors.leftMargin: 12
+        anchors.right: parent.right
+        anchors.rightMargin: 10
+        anchors.verticalCenter: parent.verticalCenter
+
+        Label {
+            id: title
+            width: parent.width
+            elide: Text.ElideRight
+            color: root.active ? Theme.accentText : Theme.text
+        }
+        Label {
+            id: subtitle
+            width: parent.width
+            elide: Text.ElideRight
+            font.pixelSize: 11
+            color: root.active ? Theme.accentText : Theme.textDim
+        }
+    }
+
+    HoverHandler {
+        id: hover
+        cursorShape: Qt.PointingHandCursor
+    }
+    TapHandler {
+        id: tap
+        onTapped: root.clicked()
+    }
+}

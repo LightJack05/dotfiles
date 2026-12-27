@@ -2,12 +2,10 @@
 
 {
   imports = [
-    ./session/session.nix # shared service policy, nm-applet
+    ./session/session.nix # shared service policy
     ./hypr/hypr.nix
     ./hyprmonitormanager/hyprmonitormanager.nix
-    ./waybar/waybar.nix
-    ./swaync/swaync.nix
-    ./wofi/wofi.nix
+    ./quickshell/quickshell.nix # replaces the unused waybar, swaync and wofi
     ./theme/theme.nix
     ./mime-apps/mime-apps.nix
   ];

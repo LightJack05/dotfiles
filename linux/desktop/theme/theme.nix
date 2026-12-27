@@ -84,6 +84,6 @@ in
     noto-fonts-cjk-sans
     noto-fonts-cjk-serif
     noto-fonts-color-emoji
-    nerd-fonts.symbols-only # "Symbols Nerd Font" — icon-glyph fallback (waybar etc.)
+    nerd-fonts.symbols-only # "Symbols Nerd Font" — icon glyphs (quickshell etc.)
   ];
 }

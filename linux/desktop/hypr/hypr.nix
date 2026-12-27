@@ -28,7 +28,7 @@ in
   };
   services.cliphist = {
     enable = true;
-    allowImages = false;
+    allowImages = true;
   };
   systemd.user.services = {
     hypridle.Unit.X-Restart-Triggers = [ "${./hypridle.conf}" ];
@@ -37,9 +37,10 @@ in
       # Wallpapers are not part of this repo; skip hyprpaper without them.
       ConditionPathIsDirectory = "%h/Wallpapers";
     };
+    cliphist-images.Unit.ConditionEnvironment = "WAYLAND_DISPLAY";
     cliphist = {
       Unit.ConditionEnvironment = "WAYLAND_DISPLAY";
-      # The module watches every type; record text only.
+      # The module watches every type; cliphist-images records the images.
       Service.ExecStart = lib.mkForce "${lib.getExe' pkgs.wl-clipboard "wl-paste"} --type text --watch ${lib.getExe pkgs.cliphist} store";
     };
   };
