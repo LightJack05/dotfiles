@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Shapes
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
@@ -42,34 +41,12 @@ PanelWindow {
     implicitHeight: boxHeight + 24
     anchors.bottom: true
 
-    Shape {
-        id: shape
-
-        readonly property string outline: {
-            const d = Math.max(0, window.depth);
-            const r = Math.min(Theme.radius, d / 2);
-            const bottom = height - window.base;
-            const x0 = (width - window.boxWidth) / 2;
-            const x1 = x0 + window.boxWidth;
-            const arc = (sweep, x, y) => `A ${r} ${r} 0 0 ${sweep} ${x} ${y} `;
-            return `M ${x0 - r} ${bottom} ` + arc(0, x0, bottom - r) + `L ${x0} ${bottom - d + r} ` + arc(1, x0 + r, bottom - d)
-                + `L ${x1 - r} ${bottom - d} ` + arc(1, x1, bottom - d + r) + `L ${x1} ${bottom - r} ` + arc(0, x1 + r, bottom);
-        }
-
+    Bump {
         anchors.fill: parent
-        preferredRendererType: Shape.CurveRenderer
-
-        ShapePath {
-            fillColor: Theme.frame
-            strokeWidth: -1
-            PathSvg { path: shape.outline + "Z" }
-        }
-        ShapePath {
-            fillColor: "transparent"
-            strokeColor: Theme.outline
-            strokeWidth: 1
-            PathSvg { path: shape.outline }
-        }
+        base: window.base
+        center: width / 2
+        length: window.boxWidth
+        depth: window.depth
     }
 
     Row {

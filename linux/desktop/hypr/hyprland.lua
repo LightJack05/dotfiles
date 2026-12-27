@@ -183,13 +183,6 @@ hl.layer_rule({
 })
 
 hl.layer_rule({
-    name        = "layerrule-2",
-    blur        = true,
-    ignore_alpha = 0,
-    match       = { namespace = "wofi" },
-})
-
-hl.layer_rule({
     name        = "layerrule-3",
     blur        = true,
     ignore_alpha = 0,

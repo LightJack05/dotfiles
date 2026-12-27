@@ -16,6 +16,8 @@
 
   home.packages = [
     (config.lib.nixGL.wrap pkgs.pavucontrol) # opened from the sound popout
+    pkgs.libqalculate # calculator in the launcher
+    pkgs.wtype # types the picked emoji
     pkgs.bluetui # pairs new devices, opened from the bluetooth popout
   ];
 }

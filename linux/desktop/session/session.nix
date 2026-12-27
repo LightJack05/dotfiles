@@ -11,6 +11,7 @@
       (lib.genAttrs
         [
           "cliphist"
+          "cliphist-images"
           "easyeffects"
           "hypridle"
           "hyprmonitormanager"

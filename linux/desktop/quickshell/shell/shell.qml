@@ -5,6 +5,7 @@
 import Quickshell
 import qs.frame
 import qs.osd
+import qs.pickers
 
 ShellRoot {
     Variants {
@@ -14,4 +15,6 @@ ShellRoot {
     }
 
     OsdWindow {}
+
+    PickerWindow {}
 }

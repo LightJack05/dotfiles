@@ -3,22 +3,19 @@ local M = {}
 function M.setup()
     local terminal    = "kitty"
     local fileManager = "thunar"
-    local menu        = "killall -r '.*wofi.*'; wofi --insensitive --show drun -I -a"
     local browser     = "firefox"
     local lockscreen  = "pidof hyprlock || hyprlock"
     local notificationAgent  = "swaync-client -t"
     local colorpicker        = "hyprpicker | wl-copy"
-    local emojiPicker        = "killall -r '.*wofi.*'; wofi-emoji"
-    local cliphist           = "killall -r '.*wofi.*'; cliphist list | wofi --dmenu | cliphist decode | wl-copy"
     local screenShot         = [[grim -g "$(slurp -d)" - | satty --filename - --actions-on-enter save-to-clipboard --copy-command 'wl-copy' --early-exit]]
 
     hl.bind("SUPER + B",      hl.dsp.exec_cmd(browser))
     hl.bind("SUPER + Q",      hl.dsp.exec_cmd(terminal))
     hl.bind("SUPER + E",      hl.dsp.exec_cmd(fileManager))
     hl.bind("SUPER + SHIFT + F", hl.dsp.window.float({ action = "toggle" }))
-    hl.bind("SUPER + SPACE",  hl.dsp.exec_cmd(menu))
-    hl.bind("SUPER + V",      hl.dsp.exec_cmd(cliphist))
-    hl.bind("SUPER + period", hl.dsp.exec_cmd(emojiPicker))
+    hl.bind("SUPER + SPACE",  hl.dsp.global("quickshell:apps"))
+    hl.bind("SUPER + V",      hl.dsp.global("quickshell:clipboard"))
+    hl.bind("SUPER + period", hl.dsp.global("quickshell:emoji"))
     hl.bind("Print",          hl.dsp.exec_cmd(screenShot))
     hl.bind("SUPER + x",      hl.dsp.exec_cmd(colorpicker))
 
