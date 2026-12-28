@@ -109,6 +109,13 @@ hl.config({
 hl.config({ animations = { enabled = true } })
 
 hl.config({
+    binds = {
+        -- Going to a workspace, also the current one, closes a special one above it.
+        hide_special_on_workspace_change = true,
+    }
+})
+
+hl.config({
     cursor = {
         no_hardware_cursors = 1,
     }
