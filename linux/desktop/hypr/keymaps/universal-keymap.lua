@@ -77,6 +77,8 @@ function M.setup()
     hl.bind("SUPER + S",         hl.dsp.workspace.toggle_special("magic"))
     hl.bind("SUPER + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
 
+    hl.bind("SUPER + ALT + P", hl.dsp.workspace.toggle_special("music"))
+
     hl.bind("SUPER + mouse:272", hl.dsp.window.drag(),   { mouse = true })
     hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), { mouse = true })
 

@@ -1,5 +1,6 @@
 local on_created_empty = {
     ["special:magic"] = "kitty",
+    ["special:music"] = "firefox --new-window https://music.youtube.com",
     ["1"] = "firefox",
     ["2"] = "firefox https://discord.com/channels/@me https://web.whatsapp.com https://mail.google.com",
     ["3"] = "firefox https://calendar.google.com https://tasks.google.com https://contacts.google.com",
@@ -16,6 +17,7 @@ hl.on("workspace.created", function(ws)
 end)
 
 hl.workspace_rule({ workspace = "special:magic" })
+hl.workspace_rule({ workspace = "special:music" })
 hl.workspace_rule({ workspace = "1", default_name = "1: Web"              })
 hl.workspace_rule({ workspace = "2", default_name = "2: Comms"            })
 hl.workspace_rule({ workspace = "3", default_name = "3: Mission Control"  })
