@@ -31,10 +31,7 @@ PanelWindow {
             keys.forceActiveFocus();
         }
     }
-    onVisibleChanged: {
-        Spectrum.watchers += visible ? 1 : -1;
-        Spectrum.smoothWatchers += visible ? 1 : -1;
-    }
+    onVisibleChanged: Spectrum.watchers += visible ? 1 : -1
 
     // Bound in Hyprland as quickshell:player.
     GlobalShortcut {

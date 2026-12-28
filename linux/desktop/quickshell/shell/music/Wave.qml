@@ -14,15 +14,10 @@ PanelWindow {
 
     readonly property bool wanted: Players.wave && Players.playing && Monitors.empty(modelData) && Visibility.shown
 
-    onVisibleChanged: {
-        Spectrum.watchers += visible ? 1 : -1;
-        Spectrum.smoothWatchers += visible ? 1 : -1;
-    }
+    onVisibleChanged: Spectrum.watchers += visible ? 1 : -1
     Component.onDestruction: {
-        if (visible) {
+        if (visible)
             Spectrum.watchers--;
-            Spectrum.smoothWatchers--;
-        }
     }
 
     Reveal {
