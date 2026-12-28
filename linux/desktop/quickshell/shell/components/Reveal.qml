@@ -19,13 +19,15 @@ QtObject {
     property real wobble: 0
     // How much it takes part in that
     property real rubber: 1
+    // How long it swings. Big things are stiffer.
+    property int settle: 480
 
-    // Two swings that die away. OutElastic is over before one can see it.
+    // Back past the middle once, and done.
     property real strain: 0
     property real phase: 1
     onPhaseChanged: {
         if (swing.running)
-            wobble = strain * Math.cos(4 * Math.PI * phase) * Math.exp(-2.6 * phase) * (1 - phase);
+            wobble = strain * Math.cos(3 * Math.PI * phase) * Math.exp(-3 * phase) * (1 - phase);
     }
 
     function shake(strength: real): void {
@@ -38,8 +40,8 @@ QtObject {
     }
 
     property SequentialAnimation swing: SequentialAnimation {
-        NumberAnimation { id: pull; target: root; property: "wobble"; duration: 180; easing.type: Easing.OutQuad }
-        NumberAnimation { target: root; property: "phase"; from: 0; to: 1; duration: 1200 }
+        NumberAnimation { id: pull; target: root; property: "wobble"; duration: 100; easing.type: Easing.OutQuad }
+        NumberAnimation { target: root; property: "phase"; from: 0; to: 1; duration: root.settle }
     }
     property NumberAnimation relax: NumberAnimation { target: root; property: "wobble"; to: 0; duration: Theme.closeDuration }
 

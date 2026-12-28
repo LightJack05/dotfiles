@@ -54,6 +54,7 @@ PanelWindow {
     Reveal {
         id: reveal
         target: window.wanted
+        settle: 340
     }
 
     // Follows the number of results.
@@ -114,7 +115,7 @@ PanelWindow {
         transform: Scale {
             origin.x: box.width / 2
             origin.y: box.height / 2
-            xScale: window.edge === "center" ? 1 + 0.045 * reveal.wobble : 1
+            xScale: window.edge === "center" ? 1 + 0.014 * reveal.wobble : 1
             yScale: 2 - xScale
         }
         opacity: window.edge === "center" ? Math.min(1, window.progress * 1.5) : 1

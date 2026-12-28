@@ -48,6 +48,7 @@ PanelWindow {
     Reveal {
         id: reveal
         target: window.open ? window.boxHeight : 0
+        settle: 340
     }
 
     visible: open || reveal.value > 0

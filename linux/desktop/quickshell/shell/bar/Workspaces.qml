@@ -45,8 +45,8 @@ Item {
             const forward = targetLeft + targetRight > leftEdge + rightEdge;
             leftAnimation.duration = forward ? Theme.trailDuration : Theme.leadDuration;
             rightAnimation.duration = forward ? Theme.leadDuration : Theme.trailDuration;
-            leftAnimation.easing.type = forward ? Easing.InOutBack : Easing.OutBack;
-            rightAnimation.easing.type = forward ? Easing.OutBack : Easing.InOutBack;
+            leftAnimation.easing.type = forward ? Easing.BezierSpline : Easing.OutBack;
+            rightAnimation.easing.type = forward ? Easing.OutBack : Easing.BezierSpline;
             // Bound targets would still be the old ones here.
             leftAnimation.to = targetLeft;
             rightAnimation.to = targetRight;
@@ -63,7 +63,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         width: Math.max(0, rightEdge - leftEdge)
         // Like jelly: thinner while it is stretched, thicker when squeezed.
-        height: (root.height - 8) * (Life.playful && width > 0 ? Math.max(0.6, Math.min(1.12, Math.sqrt((targetRight - targetLeft) / width))) : 1)
+        height: (root.height - 8) * (Life.playful && width > 0 ? Math.max(0.82, Math.min(1.06, Math.pow((targetRight - targetLeft) / width, 0.3))) : 1)
         radius: Theme.radiusSmall
         color: Theme.accent
 
@@ -87,12 +87,14 @@ Item {
             target: highlight
             property: "leftEdge"
             easing.overshoot: Theme.overshoot
+            easing.bezierCurve: Theme.trailCurve
         }
         NumberAnimation {
             id: rightAnimation
             target: highlight
             property: "rightEdge"
             easing.overshoot: Theme.overshoot
+            easing.bezierCurve: Theme.trailCurve
         }
     }
 

@@ -54,6 +54,7 @@ PanelWindow {
     Reveal {
         id: reveal
         target: window.open ? window.boxHeight * window.shrink : 0
+        settle: 340
         openDuration: 380
         // The full bounce would shoot far on something this tall.
         overshoot: 0.8
