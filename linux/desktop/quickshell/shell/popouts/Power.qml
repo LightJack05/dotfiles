@@ -15,11 +15,14 @@ Column {
         return hours > 0 ? `${hours} h ${minutes % 60} min` : `${minutes} min`;
     }
 
+    // Time and charge above the profiles
+    property bool headline: true
+
     width: 250
     spacing: 6
 
     Label {
-        visible: root.battery.isLaptopBattery
+        visible: root.headline && root.battery.isLaptopBattery
         x: 4
         text: {
             const seconds = root.charging ? root.battery.timeToFull : root.battery.timeToEmpty;
@@ -31,7 +34,7 @@ Column {
     }
 
     Label {
-        visible: root.battery.isLaptopBattery
+        visible: root.headline && root.battery.isLaptopBattery
         x: 4
         bottomPadding: 6
         text: `${Math.round(root.battery.percentage * 100)}%  ·  ${Math.abs(root.battery.changeRate).toFixed(1)} W`

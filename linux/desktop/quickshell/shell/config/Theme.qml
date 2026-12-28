@@ -24,6 +24,18 @@ Singleton {
     readonly property color pink: "#f06fc0"
     readonly property color purple: "#a07bff"
 
+    // Color for a load from 0 to 1, blue to red. The way through purple and pink
+    // avoids a grey middle.
+    readonly property var heatColors: [accent, purple, pink, orange, red]
+
+    function heat(load: real): color {
+        const place = Math.max(0, Math.min(0.9999, load)) * (heatColors.length - 1);
+        const a = heatColors[Math.floor(place)];
+        const b = heatColors[Math.floor(place) + 1];
+        const t = place % 1;
+        return Qt.rgba(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, 1);
+    }
+
     readonly property int barHeight: 32
     readonly property int border: 4
     readonly property int radius: 12

@@ -12,9 +12,12 @@ Item {
     property color tint: Theme.accent
     // Whether a high level is good, as with a battery.
     property bool full: false
+    property string hint
 
     width: parent?.width ?? 0
     implicitHeight: 32
+
+    Hint { text: root.hint }
 
     Label {
         width: parent.width - amount.width - 8

@@ -15,13 +15,17 @@ model=$(sed -n 's/^model name[^:]*: //p' /proc/cpuinfo | head -n 1)
 echo "model $model"
 while :; do
   grep '^cpu' /proc/stat
-  sed -nE 's/^(MemTotal|MemAvailable|SwapTotal|SwapFree): *([0-9]+).*/\1 \2/p' /proc/meminfo
+  sed -nE 's/^(MemTotal|MemFree|MemAvailable|Buffers|Cached|SReclaimable|Shmem|SwapTotal|SwapFree): *([0-9]+).*/\1 \2/p' /proc/meminfo
   echo "load $(cat /proc/loadavg)"
   echo "uptime $(cat /proc/uptime)"
   [ -n "$temp" ] && echo "temp $(cat "$temp" 2>/dev/null)"
   [ -n "$fan" ] && echo "fan $(cat "$fan" 2>/dev/null)"
-  [ -n "$gpu" ] && echo "gpu $(cat "$gpu" 2>/dev/null)"
-  cat /sys/devices/system/cpu/cpu*/cpufreq/scaling_cur_freq 2>/dev/null | awk '{ s += $1 } END { if (NR) print "freq", s / NR }'
+  [ -n "$gpu" ] && echo "gpu $(cat "$gpu" 2>/dev/null) $(cat "${gpu%/*}/mem_info_vram_used" 2>/dev/null) $(cat "${gpu%/*}/mem_info_vram_total" 2>/dev/null)"
+  awk '{ split(FILENAME, path, "/"); print "freq", substr(path[6], 4), $1 }' /sys/devices/system/cpu/cpu*/cpufreq/scaling_cur_freq 2>/dev/null
+  for sensor in /sys/class/hwmon/hwmon*/temp*_input; do
+    value=$(cat "$sensor" 2>/dev/null) || continue
+    echo "sensor $value $(cat "${sensor%/*}/name") $(cat "${sensor%_input}_label" 2>/dev/null)"
+  done
   # Real network cards only
   for card in /sys/class/net/*/device; do
     [ -e "$card" ] || continue

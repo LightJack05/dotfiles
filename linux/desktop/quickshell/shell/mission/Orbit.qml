@@ -22,17 +22,10 @@ Item {
     // Follows the loads softly.
     property var speeds: []
     property real clock: 0
+    // The satellite below the pointer waits, so that one can read it.
+    property int held: -1
 
-    // From blue to red. The way through purple and pink avoids a grey middle.
-    readonly property var heatColors: [Theme.accent, Theme.purple, Theme.pink, Theme.orange, Theme.red]
-
-    function heat(load: real): color {
-        const place = Math.max(0, Math.min(0.9999, load)) * (heatColors.length - 1);
-        const a = heatColors[Math.floor(place)];
-        const b = heatColors[Math.floor(place) + 1];
-        const t = place % 1;
-        return Qt.rgba(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, 1);
-    }
+    signal clicked
 
     function ringWidth(ring: int): real {
         return planet + 50 + (width / 2 - planet - 74) * (rings === 1 ? 0.5 : ring / (rings - 1));
@@ -50,6 +43,8 @@ Item {
             root.phases = speeds.map((load, i) => {
                 const ring = i % root.rings;
                 const start = root.phases[i] ?? 2 * Math.PI * Math.floor(i / root.rings) / Math.ceil(root.count / root.rings) + ring * 0.5;
+                if (i === root.held)
+                    return start;
                 // The inner ones are faster, as it should be.
                 return start + seconds * (0.16 + 1.7 * load) * (1.25 - 0.25 * ring);
             });
@@ -164,7 +159,7 @@ Item {
                 width: root.planet * 2 + 34 + 8 * Math.sin(root.clock * 1.6)
                 height: width
                 radius: width / 2
-                color: Qt.alpha(root.heat(System.cpu), 0.14)
+                color: Qt.alpha(Theme.heat(System.cpu), 0.14)
             }
             Shape {
                 anchors.fill: parent
@@ -179,9 +174,9 @@ Item {
                         focalX: centerX
                         focalY: centerY
                         centerRadius: root.planet * 1.5
-                        GradientStop { position: 0; color: Qt.lighter(root.heat(System.cpu), 1.35) }
-                        GradientStop { position: 0.45; color: root.heat(System.cpu) }
-                        GradientStop { position: 1; color: Qt.darker(root.heat(System.cpu), 3.2) }
+                        GradientStop { position: 0; color: Qt.lighter(Theme.heat(System.cpu), 1.35) }
+                        GradientStop { position: 0.45; color: Theme.heat(System.cpu) }
+                        GradientStop { position: 1; color: Qt.darker(Theme.heat(System.cpu), 3.2) }
                     }
                     PathAngleArc {
                         centerX: root.centerX
@@ -220,22 +215,50 @@ Item {
                 z: depth < 0 ? 0.5 : 3
                 opacity: 0.72 + 0.28 * depth
 
+                Item {
+                    anchors.centerIn: parent
+                    width: 30
+                    height: 30
+
+                    Hint {
+                        text: `Thread ${satellite.index}: ${Math.round((System.cores[satellite.index] ?? 0) * 100)}%${System.frequencies[satellite.index] ? `\n${System.frequencies[satellite.index].toFixed(2)} GHz` : ""}`
+                        onHoveredChanged: {
+                            if (hovered)
+                                root.held = satellite.index;
+                            else if (root.held === satellite.index)
+                                root.held = -1;
+                        }
+                    }
+                }
                 Rectangle {
                     anchors.centerIn: parent
                     width: satellite.size * (2 + satellite.load)
                     height: width
                     radius: width / 2
-                    color: Qt.alpha(root.heat(satellite.load), 0.12 + 0.2 * satellite.load)
+                    color: Qt.alpha(Theme.heat(satellite.load), 0.12 + 0.2 * satellite.load)
                 }
                 Rectangle {
                     anchors.centerIn: parent
                     width: satellite.size
                     height: width
                     radius: width / 2
-                    color: Qt.lighter(root.heat(satellite.load), 1.15)
+                    color: Qt.lighter(Theme.heat(satellite.load), 1.15)
                 }
             }
         }
+    }
+
+    Item {
+        anchors.centerIn: parent
+        width: 2 * root.planet
+        height: width
+        z: 2.4
+
+        Hint {
+            text: `${(System.cpu * 100).toFixed(1)}% of all ${root.count} threads\nLoad ${System.loads.map(l => l.toFixed(2)).join(", ")} over 1, 5 and 15 minutes`
+        }
+        HoverHandler { cursorShape: Qt.PointingHandCursor }
+        TapHandler { onTapped: root.clicked() }
     }
 
     Column {

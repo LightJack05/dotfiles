@@ -12,13 +12,33 @@ Rectangle {
     // Place in the order of appearance.
     property int order: 0
     property bool shown: false
+    // Opens details on a click.
+    property bool clickable: false
+
+    signal clicked
+
     default property alias content: body.data
 
     readonly property alias body: body
 
     radius: 16
-    color: Theme.raised
+    color: clickable && pointed.hovered ? Theme.hover : Theme.raised
     opacity: 0
+
+    Behavior on color {
+        ColorAnimation { duration: Theme.quick }
+    }
+
+    HoverHandler {
+        id: pointed
+        enabled: root.clickable
+        cursorShape: Qt.PointingHandCursor
+    }
+    MouseArea {
+        anchors.fill: parent
+        enabled: root.clickable
+        onClicked: root.clicked()
+    }
     scale: 0.9
 
     onShownChanged: {

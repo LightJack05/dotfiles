@@ -14,6 +14,29 @@ Item {
     property var entries: []
     property string none: "None"
 
+    signal clicked
+
+    // Reaches a bit around the content
+    Rectangle {
+        anchors.fill: parent
+        anchors.margins: -9
+        radius: 12
+        color: pointed.hovered ? Theme.raised : "transparent"
+
+        Behavior on color {
+            ColorAnimation { duration: Theme.quick }
+        }
+    }
+    HoverHandler {
+        id: pointed
+        cursorShape: Qt.PointingHandCursor
+    }
+    MouseArea {
+        anchors.fill: parent
+        anchors.margins: -9
+        onClicked: root.clicked()
+    }
+
     readonly property int row: 21
     readonly property int fitting: Math.floor((height - 30) / row)
 
@@ -63,6 +86,8 @@ Item {
 
                 width: root.width
                 height: root.row
+
+                Hint { text: entry.modelData.hint ?? "" }
 
                 Rectangle {
                     id: dot
