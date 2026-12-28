@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Shapes
 import Quickshell
 import qs.config
+import qs.services
 
 // A box growing out of the bar, the bottom or the right border, for windows above
 // the frame.
@@ -16,6 +17,8 @@ Shape {
     property real center
     property real length
     property real depth
+    // Of the Reveal that moves it
+    property real wobble: 0
 
     // The box sits in the middle of this screen's edge.
     property ShellScreen screen
@@ -38,8 +41,14 @@ Shape {
         // Along the edge and out of it, to x and y.
         const at = (along, out) => edge === "right" ? `${width - base - out} ${along}` : `${along} ${edge === "top" ? base + out : height - base - out}`;
         const arc = (sweep, along, out) => `A ${r} ${r} 0 0 ${sweep ^ flip} ${at(along, out)} `;
-        return `M ${at(a - r, 0)} ` + arc(0, a, r) + `L ${at(a, d - r)} ` + arc(1, a + r, d)
-            + `L ${at(b - r, d)} ` + arc(1, b, d - r) + `L ${at(b, r)} ` + arc(0, b + r, 0);
+        const point = (along, out) => at(along, out).split(" ").map(Number);
+        const line = (along0, out0, along1, out1, off) => Rubber.edge(...point(along0, out0), ...point(along1, out1), off);
+        // Outwards on the screen
+        const away = edge === "top" ? 1 : -1;
+        const bulge = away * Rubber.bulge(wobble, length, d);
+        const pinch = Rubber.pinch(wobble, length, d);
+        return `M ${at(a - r, 0)} ` + arc(0, a, r) + line(a, r, a, d - r, pinch) + arc(1, a + r, d)
+            + line(a + r, d, b - r, d, bulge) + arc(1, b, d - r) + line(b, d - r, b, r, -pinch) + arc(0, b + r, 0);
     }
 
     preferredRendererType: Shape.CurveRenderer

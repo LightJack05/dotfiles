@@ -74,6 +74,7 @@ Scope {
             popoutLeft: popout.leftEdge
             popoutRight: popout.rightEdge
             popoutDepth: popout.height
+            popoutWobble: popout.wobble
         }
 
         Knock {

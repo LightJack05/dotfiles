@@ -24,6 +24,7 @@ PanelWindow {
         id: rise
         target: window.wanted ? 1 : 0
         openDuration: 600
+        rubber: 0
     }
 
     screen: modelData

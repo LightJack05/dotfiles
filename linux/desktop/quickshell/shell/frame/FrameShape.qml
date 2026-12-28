@@ -13,6 +13,7 @@ Shape {
     property real popoutLeft
     property real popoutRight
     property real popoutDepth
+    property real popoutWobble: 0
 
     required property ShellScreen screen
 
@@ -59,6 +60,10 @@ Shape {
         const x1 = popoutRight;
         const r = Math.min(R, depth / 2);
         const low = top + depth;
+        const bulge = Rubber.bulge(popoutWobble, x1 - x0, depth);
+        const pinch = Rubber.pinch(popoutWobble, x1 - x0, depth);
+        // Where the lower edge of the popout starts
+        let lowFrom = left;
 
         // Left side, going right along the top edge.
         let path;
@@ -70,6 +75,7 @@ Shape {
             const corner = Math.min(R, -gapLeft);
             startLow = low + corner;
             path = `M ${left} ${startLow} ` + arc(corner, 1, left + corner, low);
+            lowFrom = left + corner;
         } else {
             // A narrow gap leaves less room for its rounded corners.
             const corner = depth > 0 ? Math.min(R, gapLeft / 2) : R;
@@ -78,7 +84,8 @@ Shape {
             path = `M ${left} ${startLow} ` + arc(corner, 1, left + corner, top);
             if (depth > 0) {
                 const c = Math.min(r, gapLeft / 2);
-                path += `L ${x0 - c} ${top} ` + arc(c, 1, x0, top + c) + `L ${x0} ${low - c} ` + arc(c, 0, x0 + c, low);
+                path += `L ${x0 - c} ${top} ` + arc(c, 1, x0, top + c) + Rubber.edge(x0, top + c, x0, low - c, pinch) + arc(c, 0, x0 + c, low);
+                lowFrom = x0 + c;
             }
         }
 
@@ -87,12 +94,12 @@ Shape {
         let rightLow;
         if (depth > 0 && gapRight <= 0) {
             const corner = Math.min(R, -gapRight);
-            path += `L ${right - corner} ${low} ` + arc(corner, 1, right, low + corner);
+            path += Rubber.edge(lowFrom, low, right - corner, low, bulge) + arc(corner, 1, right, low + corner);
             rightLow = low + corner;
         } else {
             if (depth > 0) {
                 const c = Math.min(r, gapRight / 2);
-                path += `L ${x1 - c} ${low} ` + arc(c, 0, x1, low - c) + `L ${x1} ${top + c} ` + arc(c, 1, x1 + c, top);
+                path += Rubber.edge(lowFrom, low, x1 - c, low, bulge) + arc(c, 0, x1, low - c) + Rubber.edge(x1, low - c, x1, top + c, -pinch) + arc(c, 1, x1 + c, top);
                 topFrom = x1 + c;
             }
             const corner = depth > 0 ? Math.min(R, gapRight / 2) : R;

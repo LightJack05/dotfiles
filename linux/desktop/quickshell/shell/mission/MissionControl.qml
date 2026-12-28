@@ -91,6 +91,7 @@ PanelWindow {
         center: width / 2
         length: window.boxWidth * window.shrink
         depth: reveal.value
+        wobble: reveal.wobble
     }
 
     Item {

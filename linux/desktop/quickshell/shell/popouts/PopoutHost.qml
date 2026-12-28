@@ -38,6 +38,7 @@ Item {
     property real leftEdge: targetLeft
     property real rightEdge: targetRight
     readonly property real depth: reveal.value
+    readonly property real wobble: reveal.wobble
 
     x: Math.max(minX, leftEdge)
     width: Math.max(0, Math.min(maxX, rightEdge) - x)
@@ -64,6 +65,9 @@ Item {
         next.waits = switched;
         next.shown = true;
         back.shown = false;
+        // Turning into another one
+        if (switched)
+            reveal.shake(0.7);
     }
 
     onVisibleChanged: {

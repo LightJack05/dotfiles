@@ -60,6 +60,7 @@ PanelWindow {
         topEdge: window.topEdge
         base: window.base
         boxWidth: window.depth
+        wobble: reveal.wobble
         full: true
     }
 

@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Shapes
 import Quickshell
 import qs.config
+import qs.services
 
 // A box growing out of the top right corner, or out of the whole right side
 // when it is as high as the screen. For windows above the frame.
@@ -13,6 +14,8 @@ Shape {
     property real base
     property real boxWidth
     property real boxHeight
+    // Of the Reveal that moves it
+    property real wobble: 0
     // Reaches down to the bottom border.
     property bool full: false
 
@@ -44,9 +47,10 @@ Shape {
         const arc = (sweep, px, py) => `A ${r} ${r} 0 0 ${sweep} ${px} ${py} `;
         let path = `M ${x - r} ${topEdge} ` + arc(1, x, topEdge + r);
         if (full)
-            path += `L ${x} ${low - r} ` + arc(1, x - r, low);
+            path += Rubber.edge(x, topEdge + r, x, low - r, -Rubber.bulge(wobble, low - topEdge, w)) + arc(1, x - r, low);
         else
-            path += `L ${x} ${low - r} ` + arc(0, x + r, low) + `L ${right - r} ${low} ` + arc(1, right, low + r);
+            path += Rubber.edge(x, topEdge + r, x, low - r, Rubber.pinch(wobble, w, low - topEdge)) + arc(0, x + r, low)
+                + Rubber.edge(x + r, low, right - r, low, Rubber.bulge(wobble, w, low - topEdge)) + arc(1, right, low + r);
         return path;
     }
 

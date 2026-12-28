@@ -92,6 +92,7 @@ PanelWindow {
         center: window.edge === "right" ? height / 2 : width / 2
         length: window.edge === "right" ? window.boxHeight : window.boxWidth
         depth: window.progress * (window.edge === "right" ? window.boxWidth : window.boxHeight)
+        wobble: reveal.wobble
     }
 
     Item {
@@ -109,6 +110,13 @@ PanelWindow {
             return parent.height * 0.26;
         }
         scale: window.edge === "center" ? 0.85 + 0.15 * window.progress : 1
+        // The one in the middle has no edge to hang on to, so all of it gives.
+        transform: Scale {
+            origin.x: box.width / 2
+            origin.y: box.height / 2
+            xScale: window.edge === "center" ? 1 + 0.045 * reveal.wobble : 1
+            yScale: 2 - xScale
+        }
         opacity: window.edge === "center" ? Math.min(1, window.progress * 1.5) : 1
 
         Rectangle {

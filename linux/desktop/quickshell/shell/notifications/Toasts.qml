@@ -49,6 +49,7 @@ PanelWindow {
         base: window.base
         boxWidth: box.width
         boxHeight: window.boxHeight
+        wobble: reveal.wobble
     }
 
     Item {

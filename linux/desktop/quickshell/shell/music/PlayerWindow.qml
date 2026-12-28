@@ -114,6 +114,7 @@ PanelWindow {
         center: width / 2
         length: window.boxWidth
         depth: reveal.value
+        wobble: reveal.wobble
     }
 
     Item {

@@ -34,8 +34,8 @@ PanelWindow {
     WlrLayershell.namespace: "quickshell"
     WlrLayershell.layer: WlrLayer.Overlay
     implicitWidth: boxWidth + 2 * Theme.radius + 2
-    // Room for the overshoot.
-    implicitHeight: boxHeight + 24
+    // Room for the overshoot and the bulge.
+    implicitHeight: boxHeight + 48
     anchors.bottom: true
 
     Bump {
@@ -45,6 +45,7 @@ PanelWindow {
         center: width / 2
         length: window.boxWidth
         depth: window.depth
+        wobble: reveal.wobble
     }
 
     Item {
