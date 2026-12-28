@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Io
 import Quickshell.Services.UPower
 import qs.services
 
@@ -11,67 +12,13 @@ QtObject {
 
     property ShellScreen screen
 
-    readonly property var quips: [
-        "There are 10 kinds of people: those who know binary, and those who don't.",
-        "It works on my machine. I live in your machine. So we're good.",
-        "I'd tell you a UDP joke, but you might not get it.",
-        "To understand recursion, poke me again.",
-        "It's not a bug, it's me. Hi!",
-        "Two hard things in computer science: cache invalidation, naming things, and off-by-one errors.",
-        "I use Arch, btw. Well, you do. I just live here.",
-        "// TODO: remove Pip before release",
-        "git commit -m \"fix\"\ngit commit -m \"fix fix\"\ngit commit -m \"please\"",
-        "Have you tried turning it off and on again? Not me though. Please.",
-        "sudo pet pip",
-        "A SQL query walks into a bar, sees two tables and asks: may I join you?",
-        "It's always DNS.",
-        "It can't be DNS.\nThere's no way it's DNS.\nIt was DNS.",
-        "Weeks of coding can save you hours of planning.",
-        "Nix: because \"it works on my machine\" should be a guarantee.",
-        "Your config is reproducible. I'm one of a kind.",
-        "There's no place like 127.0.0.1.",
-        "There's no place like ::1 either. Let's be modern.",
-        "99 little bugs in the code. Take one down, patch it around: 127 little bugs in the code.",
-        "I'm not lazy, I'm evaluated lazily.",
-        "Kubernetes: Greek for \"more YAML\".",
-        "The cloud is just someone else's computer. This one's ours.",
-        "Real programmers count from 0. So you're my number 0!",
-        "!false. It's funny because it's true.",
-        "Rubber duck on holiday. Tell me about your bug instead.",
-        "chmod 777 is not a personality.",
-        "Tabs or spaces? I live in the padding, so I'm biased.",
-        "Segmentation fault (core dumped)\n\n…just kidding.",
-        "I read the man page. It had no pictures.",
-        "Undefined is not a function. But you are a great human.",
-        "Be the reason somebody's pipeline is green today.",
-        "Never trust an atom. Or a floating point comparison.",
-        "0.1 + 0.2 = 0.30000000000000004\nClose enough for a hug.",
-        "In case of fire: git commit, git push, leave building.",
-        "My favourite key? Escape. I come back anyway."
-    ]
-    readonly property var answers: [
-        "Who's there?",
-        "SYN received. SYN-ACK!",
-        "You knocked? 200 OK!",
-        "Coming! Mind the border.",
-        "It's open! It's open source, even.",
-        "ping? pong!",
-        "Interrupt received. What's up?",
-        "Race condition. Who's there? Knock, knock."
-    ]
-    readonly property var purrs: [
-        "Purrr… at 120 Hz.",
-        "sudo pet pip: permission granted.",
-        "while (true) pet(pip);",
-        "Head pats: O(1). Happiness: O(n!).",
-        "This is my favourite interrupt."
-    ]
-    readonly property var dizzy: [
-        "429: Too Many Pokes",
-        "Stack overflow. Of pokes.",
-        "Pip has stopped responding.\nWait… or poke again?",
-        "Kernel panic! Not syncing: too dizzy."
-    ]
+    // By occasion: quips, purrs, answers, dizzy, cookies and here
+    readonly property var phrases: JSON.parse(file.text())
+
+    readonly property FileView file: FileView {
+        path: Quickshell.shellPath("data/pip.json")
+        blockLoading: true
+    }
 
     readonly property var focused: Hyprland.activeToplevel
     readonly property string title: focused?.title ?? ""
@@ -175,16 +122,26 @@ QtObject {
         }
     ]
 
+    // What is left to say of every kind, shuffled like a deck of cards, so that
+    // nothing comes twice before everything was said.
+    property var decks: ({})
     property var last: ({})
 
-    // Any but the last one of its kind
     function pick(kind: string): string {
-        const lines = root[kind];
-        let i = Math.floor(Math.random() * lines.length);
-        if (i === last[kind])
-            i = (i + 1) % lines.length;
-        last[kind] = i;
-        return lines[i];
+        let deck = decks[kind] ?? [];
+        if (deck.length === 0) {
+            deck = [...phrases[kind]];
+            for (let i = deck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [deck[i], deck[j]] = [deck[j], deck[i]];
+            }
+            // Not the same one right after shuffling
+            if (deck.length > 1 && deck[deck.length - 1] === last[kind])
+                deck.unshift(deck.pop());
+            decks[kind] = deck;
+        }
+        last[kind] = deck.pop();
+        return last[kind];
     }
 
     // The tips told recently, oldest first

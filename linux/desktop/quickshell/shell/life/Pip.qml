@@ -229,7 +229,7 @@ PanelWindow {
             if (window.present && !exit.running && window.screen.name === screen && window.edge === edge && Math.abs(window.spot - place) < 100) {
                 squeeze.restart();
                 window.feel("happy", 1600);
-                window.say("I'm right here!");
+                window.say(lines.pick("here"));
                 return;
             }
             const come = () => window.visit(edge, () => {
@@ -311,7 +311,7 @@ PanelWindow {
             script: {
                 window.feel("love", 2600);
                 floats.rain(0xf02d1, Theme.pink, 4);
-                window.say("Accept all cookies? Always.");
+                window.say(lines.pick("cookies"));
             }
         }
     }
