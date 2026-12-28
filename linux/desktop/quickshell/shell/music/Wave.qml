@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Shapes
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.components
 import qs.config
@@ -13,8 +12,7 @@ PanelWindow {
 
     required property ShellScreen modelData
 
-    readonly property bool empty: (Hyprland.monitorFor(modelData)?.activeWorkspace?.toplevels.values.length ?? 1) === 0
-    readonly property bool wanted: Players.wave && Players.playing && empty && Visibility.shown
+    readonly property bool wanted: Players.wave && Players.playing && Monitors.empty(modelData) && Visibility.shown
 
     onVisibleChanged: {
         Spectrum.watchers += visible ? 1 : -1;
