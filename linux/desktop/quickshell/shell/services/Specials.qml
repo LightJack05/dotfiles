@@ -27,7 +27,7 @@ Singleton {
         return plain === "special" || !plain ? "Special" : plain[0].toUpperCase() + plain.slice(1);
     }
     function icon(name: string): int {
-        return ({ magic: 0xf0068, music: 0xf075a })[name] ?? 0xf0328;
+        return ({ magic: 0xf0068, music: 0xf075a, btop: 0xf0a07, intelligence: 0xf09d1 })[name] ?? 0xf0328;
     }
     // The workspace, if it exists
     function workspace(name: string): HyprlandWorkspace {

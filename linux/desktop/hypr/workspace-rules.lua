@@ -20,6 +20,8 @@ end)
 
 hl.workspace_rule({ workspace = "special:magic" })
 hl.workspace_rule({ workspace = "special:music" })
+hl.workspace_rule({ workspace = "special:btop" })
+hl.workspace_rule({ workspace = "special:intelligence" })
 hl.workspace_rule({ workspace = "1", default_name = "1: Web"              })
 hl.workspace_rule({ workspace = "2", default_name = "2: Comms"            })
 hl.workspace_rule({ workspace = "3", default_name = "3: Mission Control"  })
