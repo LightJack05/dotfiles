@@ -4,13 +4,13 @@ import Quickshell
 import qs.config
 import qs.services
 
-// A box growing out of the bar, the bottom or the right border, for windows above
-// the frame.
+// A box growing out of the bar or one of the borders, for windows above the frame.
 Shape {
     id: root
 
-    // top, bottom or right
+    // top, bottom, left or right
     property string edge: "bottom"
+    readonly property bool sideways: edge === "left" || edge === "right"
     // Distance between the screen edge and the inside of the border.
     property real base
     // Middle and length along the edge, and how far it reaches out.
@@ -25,7 +25,7 @@ Shape {
 
     readonly property Seam seam: Seam {
 
-        readonly property real middle: root.screen ? (root.edge === "right" ? root.screen.height : root.screen.width) / 2 : 0
+        readonly property real middle: root.screen ? (root.sideways ? root.screen.height : root.screen.width) / 2 : 0
         readonly property real reach: root.length / 2 + Math.min(Theme.radius, root.depth / 2)
 
         screen: root.screen
@@ -37,14 +37,14 @@ Shape {
         const r = Math.min(Theme.radius, d / 2);
         const a = center - length / 2;
         const b = center + length / 2;
-        const flip = edge === "bottom" ? 0 : 1;
+        const flip = edge === "bottom" || edge === "left" ? 0 : 1;
         // Along the edge and out of it, to x and y.
-        const at = (along, out) => edge === "right" ? `${width - base - out} ${along}` : `${along} ${edge === "top" ? base + out : height - base - out}`;
+        const at = (along, out) => sideways ? `${edge === "left" ? base + out : width - base - out} ${along}` : `${along} ${edge === "top" ? base + out : height - base - out}`;
         const arc = (sweep, along, out) => `A ${r} ${r} 0 0 ${sweep ^ flip} ${at(along, out)} `;
         const point = (along, out) => at(along, out).split(" ").map(Number);
         const line = (along0, out0, along1, out1, off) => Rubber.edge(...point(along0, out0), ...point(along1, out1), off);
         // Outwards on the screen
-        const away = edge === "top" ? 1 : -1;
+        const away = edge === "top" || edge === "left" ? 1 : -1;
         const bulge = away * Rubber.bulge(wobble, length, d);
         const pinch = Rubber.pinch(wobble, length, d);
         return `M ${at(a - r, 0)} ` + arc(0, a, r) + line(a, r, a, d - r, pinch) + arc(1, a + r, d)

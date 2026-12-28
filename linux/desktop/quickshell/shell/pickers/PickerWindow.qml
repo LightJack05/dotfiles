@@ -16,8 +16,9 @@ PanelWindow {
     readonly property bool open: Pickers.open !== "" && Pickers.open === current
 
     readonly property Item picker: loader.item
-    // center, bottom or right
+    // center, bottom, left or right
     readonly property string edge: picker?.edge ?? "center"
+    readonly property bool sideways: edge === "left" || edge === "right"
     readonly property real boxWidth: (picker?.implicitWidth ?? 0) + 2 * Theme.padding
     property real boxHeight: field.height + 10 + (picker?.implicitHeight ?? 0) + 2 * Theme.padding
 
@@ -89,11 +90,11 @@ PanelWindow {
         anchors.fill: parent
         screen: window.screen
         visible: window.edge !== "center"
-        edge: window.edge === "right" ? "right" : "bottom"
+        edge: window.sideways ? window.edge : "bottom"
         base: window.base
-        center: window.edge === "right" ? height / 2 : width / 2
-        length: window.edge === "right" ? window.boxHeight : window.boxWidth
-        depth: window.progress * (window.edge === "right" ? window.boxWidth : window.boxHeight)
+        center: window.sideways ? height / 2 : width / 2
+        length: window.sideways ? window.boxHeight : window.boxWidth
+        depth: window.progress * (window.sideways ? window.boxWidth : window.boxHeight)
         wobble: reveal.wobble
     }
 
@@ -102,11 +103,11 @@ PanelWindow {
 
         width: window.boxWidth
         height: window.boxHeight
-        x: window.edge === "right" ? parent.width - window.base - width * window.progress : (parent.width - width) / 2
+        x: window.edge === "right" ? parent.width - window.base - width * window.progress : window.edge === "left" ? window.base - width * (1 - window.progress) : (parent.width - width) / 2
         y: {
             if (window.edge === "bottom")
                 return parent.height - window.base - height * window.progress;
-            if (window.edge === "right")
+            if (window.sideways)
                 return (parent.height - height) / 2;
             // Keep the field in place while the list below changes.
             return parent.height * 0.26;

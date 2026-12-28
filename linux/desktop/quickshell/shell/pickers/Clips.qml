@@ -10,7 +10,7 @@ Item {
     id: root
 
     property string query: ""
-    readonly property string edge: "bottom"
+    readonly property string edge: "left"
     readonly property bool horizontal: false
     readonly property int icon: 0xf014d
     readonly property string placeholder: "Search clipboard, Shift+Delete removes"
