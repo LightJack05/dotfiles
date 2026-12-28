@@ -36,6 +36,7 @@ Rectangle {
         horizontalAlignment: Text.AlignHCenter
         anchors.verticalCenter: parent.verticalCenter
         font.pixelSize: 20
+        transform: Hop { id: leap; height: 9 }
         color: root.active ? Theme.accentText : Theme.text
     }
 
@@ -70,8 +71,8 @@ Rectangle {
     TapHandler {
         id: tap
         onTapped: {
-            if (!root.active)
-                Life.spark(icon, Theme.yellow, 10);
+            if (Life.playful)
+                leap.play();
             root.clicked();
         }
     }

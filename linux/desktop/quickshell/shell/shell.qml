@@ -36,8 +36,6 @@ ShellRoot {
         ShootingStar {}
     }
 
-    Bursts {}
-
     Pip {}
 
     PlayerWindow {}

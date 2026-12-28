@@ -90,21 +90,33 @@ Grid {
         width: root.tileWidth
         compact: root.compact
         icon: 0xf0674
-        title: "Sparkles"
-        subtitle: Life.sparkles ? "On" : "Off"
-        active: Life.sparkles
+        title: "Jelly"
+        subtitle: Life.playful ? "Things wobble" : "Off"
+        active: Life.playful
         tint: Theme.pink
-        onClicked: Life.sparkles = !Life.sparkles
+        onClicked: Life.playful = !Life.playful
     }
     Tile {
         visible: root.playful
         width: root.tileWidth
         compact: root.compact
-        icon: 0xf02a0
+        icon: Life.pip && Life.clippy ? 0xf03e2 : 0xf02a0
         title: "Pip"
-        subtitle: Life.pip ? "Lives in the border" : "Asleep"
+        subtitle: !Life.pip ? "Asleep" : Life.clippy ? "Clippy mode" : "Drops by"
         active: Life.pip
         tint: Theme.yellow
-        onClicked: Life.pip = !Life.pip
+        // Off, dropping by, Clippy mode
+        onClicked: {
+            if (!Life.pip) {
+                Life.clippy = false;
+                Life.pip = true;
+                Life.visit("bottom", "Hello, world!");
+            } else if (!Life.clippy) {
+                Life.clippy = true;
+                Life.tip();
+            } else {
+                Life.pip = false;
+            }
+        }
     }
 }

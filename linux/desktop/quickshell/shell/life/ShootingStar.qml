@@ -10,7 +10,7 @@ PanelWindow {
 
     required property ShellScreen modelData
 
-    readonly property bool sky: Life.sparkles && Visibility.shown && Monitors.empty(modelData)
+    readonly property bool sky: Life.playful && Visibility.shown && Monitors.empty(modelData)
     property point place
     property real progress: 1
 

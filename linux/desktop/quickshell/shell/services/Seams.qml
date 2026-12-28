@@ -20,7 +20,7 @@ Singleton {
         all = next;
     }
 
-    // The spans on one edge of a screen: top, right or bottom.
+    // The spans on one edge of a screen: top, right, bottom or left.
     function on(screen: string, edge: string): var {
         return [].concat(...Object.values(all)).filter(s => s.screen === screen && s.edge === edge);
     }

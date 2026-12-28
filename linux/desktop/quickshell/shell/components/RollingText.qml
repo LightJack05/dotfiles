@@ -26,7 +26,7 @@ Row {
             height: root.height
 
             onWantedChanged: {
-                if (!Life.sparkles) {
+                if (!Life.playful) {
                     shown = wanted;
                     return;
                 }

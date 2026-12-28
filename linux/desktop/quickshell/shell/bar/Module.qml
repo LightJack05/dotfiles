@@ -1,4 +1,6 @@
 import QtQuick
+import Quickshell
+import qs.components
 import qs.config
 import qs.frame
 import qs.services
@@ -68,23 +70,29 @@ Item {
         scale: tap.pressed ? 0.9 : 1
 
         // A little hop when the pointer arrives
-        transform: Translate { id: lift }
-        SequentialAnimation {
-            id: hop
-            NumberAnimation { target: lift; property: "y"; to: -3; duration: 90; easing.type: Easing.OutQuad }
-            NumberAnimation { target: lift; property: "y"; to: 0; duration: 260; easing.type: Easing.OutBounce }
-        }
+        transform: Hop { id: hop }
 
         Behavior on scale {
             NumberAnimation { duration: Theme.quick; easing.type: Easing.OutBack; easing.overshoot: 3 }
         }
     }
 
+    // The light starts in the middle of the bar, and everything hops as it passes.
+    Connections {
+        target: Life
+
+        function onPulse(): void {
+            const half = (root.QsWindow.window?.width ?? 0) / 2;
+            if (half > 0)
+                hop.play(545 * Math.sqrt(Math.abs(root.mapToItem(null, root.width / 2, 0).x - half) / half));
+        }
+    }
+
     HoverHandler {
         id: hover
         onHoveredChanged: {
-            if (hovered && Life.sparkles)
-                hop.restart();
+            if (hovered && Life.playful)
+                hop.play();
             if (root.popout)
                 root.popouts.hover(root, hovered);
         }

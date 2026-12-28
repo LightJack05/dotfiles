@@ -45,7 +45,8 @@ Item {
             if (!app)
                 return;
             Usage.count("apps", app.entry.id);
-            Life.spark(list.currentItem, Theme.yellow, 14);
+            if (Life.playful)
+                list.currentItem?.leap();
             Apps.launch(app.entry);
         }
         Pickers.open = "";
@@ -99,12 +100,15 @@ Item {
 
             required property var modelData
 
+            function leap(): void { hop.play(); }
+
             height: root.row
 
             IconImage {
                 x: 10
                 anchors.verticalCenter: parent.verticalCenter
                 implicitSize: 28
+                transform: Hop { id: hop; height: 9 }
                 asynchronous: true
                 source: {
                     const icon = entry.modelData.entry.icon;

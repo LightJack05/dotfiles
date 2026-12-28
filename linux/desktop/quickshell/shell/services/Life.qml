@@ -11,27 +11,22 @@ import qs.config
 Singleton {
     id: root
 
-    property alias sparkles: settings.sparkles
+    // Hops, wobbles and lights
+    property alias playful: settings.playful
     property alias pip: settings.pip
+    // Pip speaks up by itself.
+    property alias clippy: settings.clippy
 
-    // Sparks at a point of a screen
-    signal burst(screen: string, x: real, y: real, color: color, count: int)
     // Light running around the frame of all screens
     signal pulse(color: color)
     // Something surprised Pip.
     signal startle
-
-    // Sparks from the middle of an item. Works in windows that fill the screen.
-    function spark(item: Item, color: color, count: int): void {
-        const window = item.QsWindow.window;
-        if (!sparkles || !window?.screen)
-            return;
-        const place = item.mapToItem(null, item.width / 2, item.height / 2);
-        burst(window.screen.name, place.x, place.y, color, count);
-    }
+    // Asks Pip to come out at a side, or anywhere, and to say something.
+    signal visit(edge: string, hello: string)
+    signal tip
 
     function light(color: color): void {
-        if (sparkles)
+        if (playful)
             pulse(color);
     }
 
@@ -61,8 +56,9 @@ Singleton {
 
         JsonAdapter {
             id: settings
-            property bool sparkles: true
+            property bool playful: true
             property bool pip: true
+            property bool clippy: false
         }
     }
 
@@ -72,5 +68,8 @@ Singleton {
 
         function pulse(): void { root.pulse(Theme.accent); }
         function startle(): void { root.startle(); }
+        // bottom, left, right, top, or empty for anywhere
+        function visit(edge: string): void { root.visit(edge, ""); }
+        function tip(): void { root.tip(); }
     }
 }

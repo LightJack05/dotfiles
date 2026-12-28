@@ -44,6 +44,7 @@ Shape {
         const tops = Seams.on(screen.name, "top");
         const rights = Seams.on(screen.name, "right");
         const bottoms = Seams.on(screen.name, "bottom");
+        const lefts = Seams.on(screen.name, "left");
         const R = Theme.radius;
         const left = Theme.border;
         const top = Theme.barHeight;
@@ -103,7 +104,7 @@ Shape {
         path += edge(open ? rights : [], rightLow, bottom - R, y => `${right} ${y}`);
         path += covers(rights, bottom) ? square(right, bottom, right - R, bottom) : arc(R, 1, right - R, bottom);
         path += edge(open ? bottoms : [], right - R, left + R, x => `${x} ${bottom}`) + arc(R, 1, left, bottom - R);
-        return path + `L ${left} ${startLow} `;
+        return path + edge(open ? lefts : [], bottom - R, startLow, y => `${left} ${y}`);
     }
 
     readonly property string hole: trace(false) + "Z"

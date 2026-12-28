@@ -210,7 +210,7 @@ Item {
                     target: Notifs
 
                     function onArrived(): void {
-                        if (Life.sparkles)
+                        if (Life.playful)
                             ring.restart();
                     }
                 }

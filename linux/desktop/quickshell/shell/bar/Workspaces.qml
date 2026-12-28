@@ -15,6 +15,8 @@ Item {
 
     property Item activeEntry: null
 
+    signal landed
+
     implicitWidth: row.width
 
     // One highlight for all workspaces. Its front edge moves ahead of its back
@@ -53,19 +55,20 @@ Item {
 
         visible: root.activeEntry !== null
         x: leftEdge
-        y: 4
+        anchors.verticalCenter: parent.verticalCenter
         width: Math.max(0, rightEdge - leftEdge)
-        height: root.height - 8
+        // Like jelly: thinner while it is stretched, thicker when squeezed.
+        height: (root.height - 8) * (Life.playful && width > 0 ? Math.max(0.6, Math.min(1.12, Math.sqrt((targetRight - targetLeft) / width))) : 1)
         radius: Theme.radiusSmall
         color: Theme.accent
 
-        // Sparks where it lands
+        // Bumps into its neighbours when it lands.
         Timer {
             id: landing
             interval: Theme.leadDuration - 40
             onTriggered: {
-                if (root.activeEntry)
-                    Life.spark(root.activeEntry, Theme.yellow, 8);
+                if (Life.playful)
+                    root.landed();
             }
         }
 
@@ -126,6 +129,28 @@ Item {
 
                     Behavior on color {
                         ColorAnimation { duration: Theme.quick }
+                    }
+                }
+
+                // Pushed away, less the further it is.
+                transform: Translate { id: push }
+                SequentialAnimation {
+                    id: bumped
+                    property real distance: 0
+                    PauseAnimation { duration: Math.min(120, Math.abs(bumped.distance) / 3) }
+                    NumberAnimation { target: push; property: "x"; to: 420 / bumped.distance; duration: 70; easing.type: Easing.OutQuad }
+                    NumberAnimation { target: push; property: "x"; to: 0; duration: 520; easing.type: Easing.OutElastic; easing.period: 0.45 }
+                }
+                Connections {
+                    target: root
+
+                    function onLanded(): void {
+                        const active = root.activeEntry;
+                        if (!active || active === entry)
+                            return;
+                        bumped.distance = entry.x + entry.width / 2 - active.x - active.width / 2;
+                        if (bumped.distance !== 0)
+                            bumped.restart();
                     }
                 }
 

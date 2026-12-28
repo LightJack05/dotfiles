@@ -26,9 +26,27 @@ Rectangle {
         radius: 8
         color: root.checked ? Theme.accentText : Theme.text
 
+        // Stretches on its way like a drop.
+        transform: Scale {
+            id: drop
+            origin.x: 8
+            origin.y: 8
+            yScale: 1 / xScale
+        }
+
         Behavior on x {
             NumberAnimation { duration: Theme.openDuration; easing.type: Easing.OutBack; easing.overshoot: 2 }
         }
+    }
+
+    onCheckedChanged: {
+        if (Life.playful && visible)
+            slide.restart();
+    }
+    SequentialAnimation {
+        id: slide
+        NumberAnimation { target: drop; property: "xScale"; to: 1.4; duration: 90; easing.type: Easing.OutQuad }
+        NumberAnimation { target: drop; property: "xScale"; to: 1; duration: 480; easing.type: Easing.OutElastic; easing.period: 0.5 }
     }
 
     HoverHandler {
@@ -37,9 +55,6 @@ Rectangle {
 
     TapHandler {
         onTapped: {
-            // Switching something on is a reason to be happy.
-            if (!root.checked)
-                Life.spark(root, Theme.yellow, 9);
             root.toggled();
         }
     }
