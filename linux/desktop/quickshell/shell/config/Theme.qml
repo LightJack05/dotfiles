@@ -54,7 +54,7 @@ Singleton {
     // Front and back edge of the workspace highlight. The back edge gives
     // way a moment later, so that one can see it stretch.
     readonly property int leadDuration: 220
-    readonly property int trailDuration: 440
+    readonly property int trailDuration: 320
     readonly property var trailCurve: [0.3, 0, 0.3, 1.15, 1, 1]
     readonly property int quick: 140
     readonly property real overshoot: 1.3

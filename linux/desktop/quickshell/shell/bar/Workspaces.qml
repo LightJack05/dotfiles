@@ -39,9 +39,11 @@ Item {
                 leftEdge = targetLeft;
                 rightEdge = targetRight;
                 placed = true;
+                rest = restBefore = targetRight - targetLeft;
                 root.before = root.activeEntry.modelData.id;
                 return;
             }
+            rest = Math.max(restBefore, targetRight - targetLeft);
             const forward = targetLeft + targetRight > leftEdge + rightEdge;
             leftAnimation.duration = forward ? Theme.trailDuration : Theme.leadDuration;
             rightAnimation.duration = forward ? Theme.leadDuration : Theme.trailDuration;
@@ -62,8 +64,13 @@ Item {
         x: leftEdge
         anchors.verticalCenter: parent.verticalCenter
         width: Math.max(0, rightEdge - leftEdge)
-        // Like jelly: thinner while it is stretched, thicker when squeezed.
-        height: (root.height - 8) * (Life.playful && width > 0 ? Math.max(0.82, Math.min(1.06, Math.pow((targetRight - targetLeft) / width, 0.3))) : 1)
+        // Like rubber: flat while it is stretched, and plump for a moment when it
+        // snaps together.
+        property real plump: 0
+        // Its width at rest, before and after the move. Wider than both is stretched.
+        property real restBefore: 0
+        property real rest: 0
+        height: (root.height - 8) * (Life.playful && width > 0 ? Math.max(0.7, Math.min(1, Math.sqrt(rest / width))) * (1 + 0.2 * plump) : 1)
         radius: Theme.radiusSmall
         color: Theme.accent
 
@@ -72,14 +79,25 @@ Item {
             id: landing
             interval: Theme.leadDuration / 2
             onTriggered: {
+                highlight.restBefore = highlight.targetRight - highlight.targetLeft;
                 const id = root.activeEntry?.modelData.id ?? 0;
                 // Also moves when a name or the list changes.
                 if (id === root.before)
                     return;
-                if (Life.playful)
+                if (Life.playful) {
+                    snap.restart();
                     root.landed(id > root.before ? 1 : -1);
+                }
                 root.before = id;
             }
+        }
+
+        SequentialAnimation {
+            id: snap
+            // Until the back edge arrives
+            PauseAnimation { duration: 60 }
+            NumberAnimation { target: highlight; property: "plump"; to: 1; duration: 90; easing.type: Easing.OutQuad }
+            NumberAnimation { target: highlight; property: "plump"; to: 0; duration: 260; easing.type: Easing.InOutQuad }
         }
 
         NumberAnimation {
