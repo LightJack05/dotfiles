@@ -51,9 +51,10 @@ Singleton {
     readonly property int closeDuration: 160
     // One popout turning into another.
     readonly property int morphDuration: 340
-    // Front and back edge of the workspace highlight.
-    readonly property int leadDuration: 200
-    readonly property int trailDuration: 380
+    // Front and back edge of the workspace highlight. The back edge hesitates, so
+    // that one can see it stretch.
+    readonly property int leadDuration: 220
+    readonly property int trailDuration: 600
     readonly property int quick: 140
     readonly property real overshoot: 1.3
 }

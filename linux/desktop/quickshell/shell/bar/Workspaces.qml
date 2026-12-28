@@ -45,6 +45,8 @@ Item {
             const forward = targetLeft + targetRight > leftEdge + rightEdge;
             leftAnimation.duration = forward ? Theme.trailDuration : Theme.leadDuration;
             rightAnimation.duration = forward ? Theme.leadDuration : Theme.trailDuration;
+            leftAnimation.easing.type = forward ? Easing.InOutBack : Easing.OutBack;
+            rightAnimation.easing.type = forward ? Easing.OutBack : Easing.InOutBack;
             // Bound targets would still be the old ones here.
             leftAnimation.to = targetLeft;
             rightAnimation.to = targetRight;
@@ -84,14 +86,12 @@ Item {
             id: leftAnimation
             target: highlight
             property: "leftEdge"
-            easing.type: Easing.OutBack
             easing.overshoot: Theme.overshoot
         }
         NumberAnimation {
             id: rightAnimation
             target: highlight
             property: "rightEdge"
-            easing.type: Easing.OutBack
             easing.overshoot: Theme.overshoot
         }
     }
