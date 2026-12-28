@@ -32,7 +32,7 @@ Singleton {
 
     // Types into the focused window and copies as well.
     function type(text: string): void {
-        // Wait until the window has the keyboard back.
-        run(`sleep 0.15; wtype ${quote(text)}; printf %s ${quote(text)} | wl-copy`);
+        // Wait until the picker is gone and the window has the keyboard back.
+        run(`sleep 0.3; wtype ${quote(text)}; printf %s ${quote(text)} | wl-copy`);
     }
 }
