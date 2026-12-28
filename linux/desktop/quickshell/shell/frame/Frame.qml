@@ -50,12 +50,15 @@ Scope {
             right: true
         }
 
-        // Only the bar and the popout take input.
+        // Only the bar, the popout and the border take input.
         mask: Region {
             width: window.width
             height: Theme.barHeight
 
             Region { item: popout }
+            Region { width: Theme.border; height: window.height }
+            Region { x: window.width - Theme.border; width: Theme.border; height: window.height }
+            Region { y: window.height - Theme.border; width: window.width; height: Theme.border }
         }
 
         // A click anywhere else closes a pinned popout.
@@ -71,6 +74,11 @@ Scope {
             popoutLeft: popout.leftEdge
             popoutRight: popout.rightEdge
             popoutDepth: popout.height
+        }
+
+        Knock {
+            anchors.fill: parent
+            screen: root.modelData
         }
 
         Bar {

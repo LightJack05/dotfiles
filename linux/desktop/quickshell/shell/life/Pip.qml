@@ -18,9 +18,19 @@ PanelWindow {
     property real spot: 300
     readonly property bool upright: edge === "bottom" || edge === "top"
     readonly property real base: edge === "top" ? Theme.barHeight : Theme.border
+    // The window stays on the screen, so near a corner Pip isn't in its middle.
+    readonly property real origin: {
+        const first = upright ? 0 : Theme.barHeight;
+        const long = (upright ? screen?.width : screen?.height) ?? 0;
+        const size = upright ? implicitWidth : implicitHeight;
+        return Math.max(first, Math.min(long - size, spot - size / 2));
+    }
+    readonly property real inner: spot - origin
     readonly property int turn: ({ bottom: 0, top: 180, left: 90, right: -90 })[edge]
 
     property bool present: false
+    // Somebody is waiting at the door.
+    property bool called: false
     property real rise: 0
     property string mood: "calm"
     property real lids: 1
@@ -39,15 +49,14 @@ PanelWindow {
     // What to do after hiding
     property var next: null
 
-    // Comes out at a side, or anywhere.
-    function visit(side: string, then: var): void {
+    // Comes out at a side, or anywhere. A knock also tells the screen and place.
+    function visit(side: string, then: var, on: var, at: var): void {
         if (present)
             return;
-        screen = Quickshell.screens.find(s => s.name === Monitors.focused) ?? Quickshell.screens[0];
+        screen = Quickshell.screens.find(s => s.name === (on ?? Monitors.focused)) ?? Quickshell.screens[0];
         const sides = ["bottom", "left", "right", "top"].filter(s => s !== edge);
         edge = side || sides[Math.floor(Math.random() * sides.length)];
         const long = upright ? screen.width : screen.height;
-        const reach = (upright ? implicitWidth : implicitHeight) / 2;
         // The volume shows up in the middle of the bottom, toasts at the top right.
         let place = 0.05 + Math.random() * 0.9;
         if (edge === "bottom" && Math.abs(place - 0.5) < 0.17)
@@ -56,7 +65,9 @@ PanelWindow {
             place = 0.5 + place / 2;
         if (edge === "top")
             place *= 0.7;
-        spot = Math.max(reach + (upright ? 0 : Theme.barHeight), Math.min(long - reach, place * long));
+        // Clear of the rounded corners
+        spot = Math.max(56 + (upright ? 0 : Theme.barHeight), Math.min(long - 56, at ?? place * long));
+        called = at !== undefined;
         mood = "calm";
         lookX = lookY = 0;
         next = null;
@@ -212,6 +223,26 @@ PanelWindow {
         function onVisit(edge: string, hello: string): void {
             window.visit(edge, hello ? () => window.say(hello) : null);
         }
+        function onKnock(screen: string, edge: string, place: real): void {
+            if (!Life.pip || window.round > 0 || begin.running)
+                return;
+            if (window.present && !exit.running && window.screen.name === screen && window.edge === edge && Math.abs(window.spot - place) < 100) {
+                squeeze.restart();
+                window.feel("happy", 1600);
+                window.say("I'm right here!");
+                return;
+            }
+            const come = () => window.visit(edge, () => {
+                window.feel("happy", 1800);
+                window.say(lines.pick("answers"));
+            }, screen, place);
+            if (exit.running)
+                window.next = come;
+            else if (window.present)
+                window.hide(come);
+            else
+                come();
+        }
         function onTip(): void {
             if (window.present)
                 window.tip();
@@ -239,7 +270,7 @@ PanelWindow {
         id: enter
 
         property var then: null
-        readonly property bool hurry: window.round > 0 || window.mood === "surprised"
+        readonly property bool hurry: window.round > 0 || window.called || window.mood === "surprised"
 
         NumberAnimation { target: window; property: "rise"; from: 0; to: enter.hurry ? 1 : 0.62; duration: 300; easing.type: Easing.OutBack; easing.overshoot: 2 }
         PauseAnimation { duration: enter.hurry ? 0 : 650 }
@@ -378,8 +409,8 @@ PanelWindow {
         right: window.edge === "right"
     }
     margins {
-        left: window.upright ? window.spot - window.implicitWidth / 2 : 0
-        top: window.upright ? 0 : window.spot - window.implicitHeight / 2
+        left: window.upright ? window.origin : 0
+        top: window.upright ? 0 : window.origin
     }
     // Only Pip and what it says take clicks.
     mask: Region {
@@ -396,8 +427,8 @@ PanelWindow {
         id: body
 
         // Its foot stands on the inside of the border.
-        x: (window.edge === "left" ? window.base : window.edge === "right" ? window.width - window.base : window.width / 2) - width / 2
-        y: (window.edge === "bottom" ? window.height - window.base : window.edge === "top" ? window.base : window.height / 2) - height
+        x: (window.edge === "left" ? window.base : window.edge === "right" ? window.width - window.base : window.inner) - width / 2
+        y: (window.edge === "bottom" ? window.height - window.base : window.edge === "top" ? window.base : window.inner) - height
         transformOrigin: Item.Bottom
         rotation: window.turn
         rise: window.rise
@@ -435,8 +466,8 @@ PanelWindow {
             drift.restart();
         }
 
-        x: window.edge === "left" ? window.base + 50 : window.edge === "right" ? window.width - window.base - 50 : window.width / 2
-        y: window.edge === "bottom" ? window.height - window.base - 50 : window.edge === "top" ? window.base + 50 : window.height / 2
+        x: window.edge === "left" ? window.base + 50 : window.edge === "right" ? window.width - window.base - 50 : window.inner
+        y: window.edge === "bottom" ? window.height - window.base - 50 : window.edge === "top" ? window.base + 50 : window.inner
         visible: drift.running
 
         NumberAnimation { id: drift; target: floats; property: "progress"; from: 0; to: 1; duration: 1500 }
@@ -466,8 +497,8 @@ PanelWindow {
 
         readonly property real out: 62 * window.rise
 
-        x: window.edge === "left" ? 0 : window.edge === "right" ? window.width - width : (window.width - width) / 2
-        y: window.edge === "top" ? window.base : window.edge === "bottom" ? window.height - height : (window.height - height) / 2
+        x: window.edge === "left" ? 0 : window.edge === "right" ? window.width - width : window.inner - width / 2
+        y: window.edge === "top" ? window.base : window.edge === "bottom" ? window.height - height : window.inner - height / 2
         width: window.upright ? 74 : out + Theme.border
         height: window.upright ? out + (window.edge === "top" ? 0 : Theme.border) : 74
         hoverEnabled: true
@@ -506,8 +537,9 @@ PanelWindow {
         readonly property real gap: window.base + 78
 
         edge: window.edge
-        x: window.edge === "left" ? gap : window.edge === "right" ? window.width - gap - width : (window.width - width) / 2
-        y: window.edge === "top" ? gap : window.edge === "bottom" ? window.height - gap - height : (window.height - height) / 2
+        x: window.edge === "left" ? gap : window.edge === "right" ? window.width - gap - width : Math.max(12, Math.min(window.width - width - 12, window.inner - width / 2))
+        tip: window.inner - (window.upright ? x : y)
+        y: window.edge === "top" ? gap : window.edge === "bottom" ? window.height - gap - height : Math.max(12, Math.min(window.height - height - 12, window.inner - height / 2))
         onChosen: action => {
             const before = text;
             const answer = action.run();

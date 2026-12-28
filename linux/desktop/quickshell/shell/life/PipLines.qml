@@ -49,6 +49,16 @@ QtObject {
         "In case of fire: git commit, git push, leave building.",
         "My favourite key? Escape. I come back anyway."
     ]
+    readonly property var answers: [
+        "Who's there?",
+        "SYN received. SYN-ACK!",
+        "You knocked? 200 OK!",
+        "Coming! Mind the border.",
+        "It's open! It's open source, even.",
+        "ping? pong!",
+        "Interrupt received. What's up?",
+        "Race condition. Who's there? Knock, knock."
+    ]
     readonly property var purrs: [
         "Purrr… at 120 Hz.",
         "sudo pet pip: permission granted.",

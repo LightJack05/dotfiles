@@ -15,7 +15,9 @@ Item {
 
     property Item activeEntry: null
 
-    signal landed
+    // Which way the focus went: 1 is right, -1 left
+    signal landed(direction: int)
+    property int before: -1
 
     implicitWidth: row.width
 
@@ -37,6 +39,7 @@ Item {
                 leftEdge = targetLeft;
                 rightEdge = targetRight;
                 placed = true;
+                root.before = root.activeEntry.modelData.id;
                 return;
             }
             const forward = targetLeft + targetRight > leftEdge + rightEdge;
@@ -62,13 +65,18 @@ Item {
         radius: Theme.radiusSmall
         color: Theme.accent
 
-        // Bumps into its neighbours when it lands.
+        // Its front edge bumps into what is ahead.
         Timer {
             id: landing
-            interval: Theme.leadDuration - 40
+            interval: Theme.leadDuration / 2
             onTriggered: {
+                const id = root.activeEntry?.modelData.id ?? 0;
+                // Also moves when a name or the list changes.
+                if (id === root.before)
+                    return;
                 if (Life.playful)
-                    root.landed();
+                    root.landed(id > root.before ? 1 : -1);
+                root.before = id;
             }
         }
 
@@ -102,6 +110,7 @@ Item {
                 id: entry
 
                 required property HyprlandWorkspace modelData
+                required property int index
                 readonly property bool active: modelData.active
 
                 readonly property string popout: "Workspace"
@@ -132,25 +141,36 @@ Item {
                     }
                 }
 
-                // Pushed away, less the further it is.
-                transform: Translate { id: push }
+                // Nudged along when the highlight comes their way, one after the
+                // other and each a bit less. What it left behind stays put.
+                transform: Translate { id: shove }
                 SequentialAnimation {
-                    id: bumped
-                    property real distance: 0
-                    PauseAnimation { duration: Math.min(120, Math.abs(bumped.distance) / 3) }
-                    NumberAnimation { target: push; property: "x"; to: 420 / bumped.distance; duration: 70; easing.type: Easing.OutQuad }
-                    NumberAnimation { target: push; property: "x"; to: 0; duration: 520; easing.type: Easing.OutElastic; easing.period: 0.45 }
+                    id: nudge
+
+                    property int rank: 0
+                    property int direction: 1
+
+                    PauseAnimation { duration: 70 * nudge.rank }
+                    NumberAnimation {
+                        target: shove
+                        property: "x"
+                        // The active one only leans over inside the highlight.
+                        to: nudge.direction * (nudge.rank === 0 ? 4 : 10 * Math.pow(0.65, nudge.rank - 1))
+                        duration: 180
+                        easing.type: Easing.OutCubic
+                    }
+                    NumberAnimation { target: shove; property: "x"; to: 0; duration: 520; easing.type: Easing.InOutBack; easing.overshoot: 1.2 }
                 }
                 Connections {
                     target: root
 
-                    function onLanded(): void {
-                        const active = root.activeEntry;
-                        if (!active || active === entry)
+                    function onLanded(direction: int): void {
+                        const rank = (entry.index - (root.activeEntry?.index ?? 0)) * direction;
+                        if (rank < 0)
                             return;
-                        bumped.distance = entry.x + entry.width / 2 - active.x - active.width / 2;
-                        if (bumped.distance !== 0)
-                            bumped.restart();
+                        nudge.rank = rank;
+                        nudge.direction = direction;
+                        nudge.restart();
                     }
                 }
 

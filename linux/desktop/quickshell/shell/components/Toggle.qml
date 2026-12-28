@@ -45,8 +45,8 @@ Rectangle {
     }
     SequentialAnimation {
         id: slide
-        NumberAnimation { target: drop; property: "xScale"; to: 1.4; duration: 90; easing.type: Easing.OutQuad }
-        NumberAnimation { target: drop; property: "xScale"; to: 1; duration: 480; easing.type: Easing.OutElastic; easing.period: 0.5 }
+        NumberAnimation { target: drop; property: "xScale"; to: 1.45; duration: 150; easing.type: Easing.OutQuad }
+        NumberAnimation { target: drop; property: "xScale"; to: 1; duration: 700; easing.type: Easing.OutElastic; easing.period: 0.55 }
     }
 
     HoverHandler {

@@ -24,6 +24,8 @@ Singleton {
     // Asks Pip to come out at a side, or anywhere, and to say something.
     signal visit(edge: string, hello: string)
     signal tip
+    // Somebody knocked on an edge of a screen.
+    signal knock(screen: string, edge: string, place: real)
 
     function light(color: color): void {
         if (playful)

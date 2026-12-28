@@ -11,6 +11,8 @@ Rectangle {
     property var actions: []
     // Side of the bubble Pip is on: bottom, top, left or right
     property string edge: "bottom"
+    // Where Pip is along that side
+    property real tip: 0
     property int letters: 0
 
     readonly property bool typing: typewriter.running
@@ -69,8 +71,8 @@ Rectangle {
         radius: 2
         rotation: 45
         color: root.color
-        x: root.edge === "left" ? -5 : root.edge === "right" ? root.width - 8 : (root.width - width) / 2
-        y: root.edge === "top" ? -5 : root.edge === "bottom" ? root.height - 8 : (root.height - height) / 2
+        x: root.edge === "left" ? -5 : root.edge === "right" ? root.width - 8 : root.tip - width / 2
+        y: root.edge === "top" ? -5 : root.edge === "bottom" ? root.height - 8 : root.tip - height / 2
     }
 
     Text {
