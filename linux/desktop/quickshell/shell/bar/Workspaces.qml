@@ -6,6 +6,7 @@ import qs.config
 import qs.frame
 import qs.services
 
+// The special workspaces behind the logo of the distribution, then the others.
 Item {
     id: root
 
@@ -13,21 +14,26 @@ Item {
     required property PopoutState popouts
     readonly property HyprlandMonitor monitor: Hyprland.monitorFor(screen)
 
-    property Item activeEntry: null
+    // Name of the special workspace in front, or nothing
+    readonly property string special: Specials.bare(Monitors.special(screen))
+    // The active normal workspace, also below a special one
+    property Item normalEntry: null
+    readonly property Item activeEntry: special ? logo : normalEntry
 
     // Which way the focus went: 1 is right, -1 left
     signal landed(direction: int)
     property int before: -1
 
-    implicitWidth: row.width
+    implicitWidth: row.x + row.width
 
     // One highlight for all workspaces. Its front edge moves ahead of its back
     // edge, so it stretches over to the next workspace and snaps together.
     Rectangle {
         id: highlight
 
-        readonly property real targetLeft: root.activeEntry?.x ?? 0
-        readonly property real targetRight: targetLeft + (root.activeEntry?.width ?? 0)
+        // Where things will be once the logo has its new width
+        readonly property real targetLeft: root.special ? 0 : logo.fullWidth + row.spacing + (root.normalEntry?.x ?? 0)
+        readonly property real targetRight: targetLeft + (root.special ? logo.fullWidth : root.normalEntry?.width ?? 0)
         property real leftEdge
         property real rightEdge
         property bool placed: false
@@ -40,7 +46,7 @@ Item {
                 rightEdge = targetRight;
                 placed = true;
                 rest = restBefore = targetRight - targetLeft;
-                root.before = root.activeEntry.modelData.id;
+                root.before = root.activeEntry.order;
                 return;
             }
             rest = Math.max(restBefore, targetRight - targetLeft);
@@ -80,7 +86,7 @@ Item {
             interval: Theme.leadDuration / 2
             onTriggered: {
                 highlight.restBefore = highlight.targetRight - highlight.targetLeft;
-                const id = root.activeEntry?.modelData.id ?? 0;
+                const id = root.activeEntry?.order ?? 0;
                 // Also moves when a name or the list changes.
                 if (id === root.before)
                     return;
@@ -116,8 +122,102 @@ Item {
         }
     }
 
+    // The logo, or the name of the special workspace in front
+    Item {
+        id: logo
+
+        // Left of everything
+        readonly property int order: -1000000
+        readonly property int index: -1
+        readonly property bool active: root.special !== ""
+        readonly property real fullWidth: active ? name.implicitWidth + 24 : 36
+        // Stays while it fades out.
+        property string shown: ""
+
+        readonly property string popout: "Specials"
+        readonly property string popoutKey: popout
+        readonly property var payload: null
+
+        Component.onCompleted: root.popouts.register(logo)
+
+        width: fullWidth
+        height: parent.height
+
+        Behavior on width {
+            NumberAnimation { duration: Theme.leadDuration; easing.type: Easing.OutCubic }
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            anchors.topMargin: 4
+            anchors.bottomMargin: 4
+            radius: Theme.radiusSmall
+            color: !logo.active && (logoHover.hovered || root.popouts.open && root.popouts.key === logo.popoutKey) ? Theme.hover : "transparent"
+
+            Behavior on color {
+                ColorAnimation { duration: Theme.quick }
+            }
+        }
+
+        Item {
+            anchors.fill: parent
+            scale: logoTap.pressed ? 0.9 : 1
+            transform: Shove { id: logoShove }
+
+            Behavior on scale {
+                NumberAnimation { duration: Theme.quick; easing.type: Easing.OutBack; easing.overshoot: 3 }
+            }
+
+            Icon {
+                anchors.centerIn: parent
+                code: Distro.logo
+                font.pixelSize: 17
+                color: Theme.accent
+                opacity: logo.active ? 0 : 1
+
+                Behavior on opacity {
+                    NumberAnimation { duration: Theme.quick }
+                }
+            }
+            Label {
+                id: name
+                anchors.centerIn: parent
+                text: Specials.title(root.special || logo.shown)
+                color: Theme.accentText
+                opacity: logo.active ? 1 : 0
+
+                Behavior on opacity {
+                    NumberAnimation { duration: Theme.quick }
+                }
+            }
+        }
+
+        Connections {
+            target: root
+
+            function onSpecialChanged(): void {
+                if (root.special)
+                    logo.shown = root.special;
+            }
+            function onLanded(direction: int): void {
+                if (logo.active)
+                    logoShove.push(0, direction);
+            }
+        }
+
+        HoverHandler {
+            id: logoHover
+            onHoveredChanged: root.popouts.hover(logo, hovered)
+        }
+        TapHandler {
+            id: logoTap
+            onTapped: root.popouts.toggle(logo)
+        }
+    }
+
     Row {
         id: row
+        x: logo.width + spacing
         height: parent.height
         spacing: 2
 
@@ -131,7 +231,9 @@ Item {
 
                 required property HyprlandWorkspace modelData
                 required property int index
+                readonly property int order: modelData.id
                 readonly property bool active: modelData.active
+                readonly property bool highlighted: active && !root.special
 
                 readonly property string popout: "Workspace"
                 readonly property string popoutKey: `Workspace:${modelData.id}`
@@ -139,7 +241,7 @@ Item {
 
                 function claim(): void {
                     if (active)
-                        root.activeEntry = entry;
+                        root.normalEntry = entry;
                 }
 
                 onActiveChanged: claim()
@@ -154,43 +256,22 @@ Item {
                     anchors.topMargin: 4
                     anchors.bottomMargin: 4
                     radius: Theme.radiusSmall
-                    color: entry.active ? "transparent" : entry.modelData.urgent ? Theme.red : hover.hovered ? Theme.hover : "transparent"
+                    color: entry.highlighted ? "transparent" : entry.modelData.urgent ? Theme.red : hover.hovered ? Theme.hover : entry.active ? Theme.raised : "transparent"
 
                     Behavior on color {
                         ColorAnimation { duration: Theme.quick }
                     }
                 }
 
-                // Nudged along when the highlight comes their way, one after the
-                // other and each a bit less. What it left behind stays put.
-                transform: Translate { id: shove }
-                SequentialAnimation {
-                    id: nudge
-
-                    property int rank: 0
-                    property int direction: 1
-
-                    PauseAnimation { duration: 70 * nudge.rank }
-                    NumberAnimation {
-                        target: shove
-                        property: "x"
-                        // The active one only leans over inside the highlight.
-                        to: nudge.direction * (nudge.rank === 0 ? 4 : 10 * Math.pow(0.65, nudge.rank - 1))
-                        duration: 180
-                        easing.type: Easing.OutCubic
-                    }
-                    NumberAnimation { target: shove; property: "x"; to: 0; duration: 520; easing.type: Easing.InOutBack; easing.overshoot: 1.2 }
-                }
+                transform: Shove { id: shove }
                 Connections {
                     target: root
 
                     function onLanded(direction: int): void {
                         const rank = (entry.index - (root.activeEntry?.index ?? 0)) * direction;
-                        if (rank < 0)
-                            return;
-                        nudge.rank = rank;
-                        nudge.direction = direction;
-                        nudge.restart();
+                        // What it left behind stays put.
+                        if (rank >= 0)
+                            shove.push(rank, direction);
                     }
                 }
 
@@ -198,7 +279,7 @@ Item {
                     id: label
                     anchors.centerIn: parent
                     text: entry.modelData.name
-                    color: entry.active || entry.modelData.urgent ? Theme.accentText : Theme.text
+                    color: entry.highlighted || entry.modelData.urgent ? Theme.accentText : Theme.text
                     scale: tap.pressed ? 0.9 : 1
 
                     Behavior on scale {
@@ -215,6 +296,11 @@ Item {
                     id: tap
                     // modelData.activate() still sends the pre-Lua syntax.
                     onTapped: {
+                        // It would stay in front.
+                        if (root.special)
+                            Specials.toggle(root.special);
+                        if (entry.active)
+                            return;
                         const workspace = entry.modelData;
                         const selector = workspace.id > 0 ? workspace.id : JSON.stringify(`name:${workspace.name}`);
                         Hyprland.dispatch(`hl.dsp.focus({ workspace = ${selector} })`);
