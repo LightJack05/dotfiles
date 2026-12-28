@@ -1,6 +1,7 @@
 import QtQuick
 import qs.config
 import qs.frame
+import qs.services
 
 // One bar entry: hover highlight, clicks, scrolling and an optional popout.
 Item {
@@ -66,6 +67,14 @@ Item {
         spacing: 6
         scale: tap.pressed ? 0.9 : 1
 
+        // A little hop when the pointer arrives
+        transform: Translate { id: lift }
+        SequentialAnimation {
+            id: hop
+            NumberAnimation { target: lift; property: "y"; to: -3; duration: 90; easing.type: Easing.OutQuad }
+            NumberAnimation { target: lift; property: "y"; to: 0; duration: 260; easing.type: Easing.OutBounce }
+        }
+
         Behavior on scale {
             NumberAnimation { duration: Theme.quick; easing.type: Easing.OutBack; easing.overshoot: 3 }
         }
@@ -74,6 +83,8 @@ Item {
     HoverHandler {
         id: hover
         onHoveredChanged: {
+            if (hovered && Life.sparkles)
+                hop.restart();
             if (root.popout)
                 root.popouts.hover(root, hovered);
         }

@@ -1,5 +1,6 @@
 import QtQuick
 import qs.config
+import qs.services
 
 Rectangle {
     id: root
@@ -35,6 +36,11 @@ Rectangle {
     }
 
     TapHandler {
-        onTapped: root.toggled()
+        onTapped: {
+            // Switching something on is a reason to be happy.
+            if (!root.checked)
+                Life.spark(root, Theme.yellow, 9);
+            root.toggled();
+        }
     }
 }

@@ -17,12 +17,13 @@ Shape {
     property real length
     property real depth
 
-    // The box sits in the middle of this screen's edge.
+    // The box sits in the middle of this screen's edge, unless it has a position.
     property ShellScreen screen
+    property real position: -1
 
     readonly property Seam seam: Seam {
 
-        readonly property real middle: root.screen ? (root.edge === "right" ? root.screen.height : root.screen.width) / 2 : 0
+        readonly property real middle: root.position >= 0 ? root.position : root.screen ? (root.edge === "right" ? root.screen.height : root.screen.width) / 2 : 0
         readonly property real reach: root.length / 2 + Math.min(Theme.radius, root.depth / 2)
 
         screen: root.screen

@@ -1,6 +1,7 @@
 import QtQuick
 import qs.components
 import qs.config
+import qs.services
 
 // Quick settings button.
 Rectangle {
@@ -68,6 +69,10 @@ Rectangle {
     }
     TapHandler {
         id: tap
-        onTapped: root.clicked()
+        onTapped: {
+            if (!root.active)
+                Life.spark(icon, Theme.yellow, 10);
+            root.clicked();
+        }
     }
 }

@@ -81,6 +81,7 @@ PanelWindow {
             x: Theme.padding
             y: Theme.padding
             width: parent.width - 2 * Theme.padding
+            playful: true
         }
 
         Header {

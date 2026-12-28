@@ -12,6 +12,8 @@ Grid {
     readonly property real tileWidth: (width - (columns - 1) * spacing) / columns
 
     property bool compact: false
+    // With the switches for the playful things
+    property bool playful: false
 
     columns: 2
     spacing: 8
@@ -82,5 +84,27 @@ Grid {
         title: "Next wallpaper"
         subtitle: Wallpapers.title
         onClicked: Wallpapers.next()
+    }
+    Tile {
+        visible: root.playful
+        width: root.tileWidth
+        compact: root.compact
+        icon: 0xf0674
+        title: "Sparkles"
+        subtitle: Life.sparkles ? "On" : "Off"
+        active: Life.sparkles
+        tint: Theme.pink
+        onClicked: Life.sparkles = !Life.sparkles
+    }
+    Tile {
+        visible: root.playful
+        width: root.tileWidth
+        compact: root.compact
+        icon: 0xf02a0
+        title: "Pip"
+        subtitle: Life.pip ? "Lives in the border" : "Asleep"
+        active: Life.pip
+        tint: Theme.yellow
+        onClicked: Life.pip = !Life.pip
     }
 }

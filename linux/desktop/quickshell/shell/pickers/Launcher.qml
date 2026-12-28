@@ -45,6 +45,7 @@ Item {
             if (!app)
                 return;
             Usage.count("apps", app.entry.id);
+            Life.spark(list.currentItem, Theme.yellow, 14);
             Apps.launch(app.entry);
         }
         Pickers.open = "";

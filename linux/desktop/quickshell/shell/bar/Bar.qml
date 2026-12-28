@@ -182,7 +182,8 @@ Item {
             }
 
             Label { height: parent.height; text: Qt.formatDateTime(clock.date, "yyyy-MM-dd"); color: Theme.textDim }
-            Label { height: parent.height; text: Qt.formatDateTime(clock.date, "HH:mm:ss") }
+            RollingText { height: parent.height; text: Qt.formatDateTime(clock.date, "HH:mm") }
+            Label { height: parent.height; text: Qt.formatDateTime(clock.date, ":ss"); leftPadding: -6 }
         }
 
         Module {
@@ -193,6 +194,26 @@ Item {
                 height: parent.height
                 code: Notifs.dnd ? 0xf009b : Notifs.unread > 0 ? 0xf009a : 0xf009c
                 color: Notifs.dnd ? Theme.purple : Notifs.unread > 0 ? Theme.accent : Theme.text
+                // Hangs from its top
+                transformOrigin: Item.Top
+
+                SequentialAnimation on rotation {
+                    id: ring
+                    running: false
+                    NumberAnimation { to: 24; duration: 90; easing.type: Easing.OutQuad }
+                    NumberAnimation { to: -20; duration: 150; easing.type: Easing.InOutQuad }
+                    NumberAnimation { to: 13; duration: 140; easing.type: Easing.InOutQuad }
+                    NumberAnimation { to: -8; duration: 130; easing.type: Easing.InOutQuad }
+                    NumberAnimation { to: 0; duration: 130; easing.type: Easing.InOutQuad }
+                }
+                Connections {
+                    target: Notifs
+
+                    function onArrived(): void {
+                        if (Life.sparkles)
+                            ring.restart();
+                    }
+                }
             }
             Label {
                 height: parent.height

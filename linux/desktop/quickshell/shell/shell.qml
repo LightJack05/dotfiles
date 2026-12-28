@@ -4,6 +4,7 @@
 
 import Quickshell
 import qs.frame
+import qs.life
 import qs.mission
 import qs.music
 import qs.notifications
@@ -22,6 +23,22 @@ ShellRoot {
 
         Wave {}
     }
+
+    Variants {
+        model: Quickshell.screens
+
+        Pulse {}
+    }
+
+    Variants {
+        model: Quickshell.screens
+
+        ShootingStar {}
+    }
+
+    Bursts {}
+
+    Pip {}
 
     PlayerWindow {}
 

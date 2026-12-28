@@ -18,6 +18,16 @@ Singleton {
     property int unread: 0
     property alias dnd: settings.dnd
 
+    // A notification popped up.
+    signal arrived(critical: bool)
+
+    onArrived: critical => {
+        if (critical) {
+            Life.light(Theme.red);
+            Life.startle();
+        }
+    }
+
     function togglePanel(): void {
         panelOpen = !panelOpen;
     }
@@ -55,6 +65,8 @@ Singleton {
                 root.unread++;
             toast = !root.dnd || critical;
             count();
+            if (toast)
+                root.arrived(critical);
         }
 
         // Critical ones stay until dismissed, the others while pointed at.

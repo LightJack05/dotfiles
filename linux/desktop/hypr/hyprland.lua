@@ -176,6 +176,13 @@ hl.layer_rule({
     match     = { namespace = "selection" },
 })
 
+-- Sparks and the like, which come and go all the time.
+hl.layer_rule({
+    name    = "layerrule-quickshell-life",
+    no_anim = true,
+    match   = { namespace = "quickshell-life" },
+})
+
 -- The shell animates itself, and its layer covers the whole screen.
 hl.layer_rule({
     name         = "layerrule-quickshell",

@@ -4,6 +4,7 @@ import Quickshell.Hyprland
 import qs.components
 import qs.config
 import qs.frame
+import qs.services
 
 Item {
     id: root
@@ -44,6 +45,7 @@ Item {
             rightAnimation.to = targetRight;
             leftAnimation.restart();
             rightAnimation.restart();
+            landing.restart();
         }
 
         onTargetLeftChanged: move()
@@ -56,6 +58,16 @@ Item {
         height: root.height - 8
         radius: Theme.radiusSmall
         color: Theme.accent
+
+        // Sparks where it lands
+        Timer {
+            id: landing
+            interval: Theme.leadDuration - 40
+            onTriggered: {
+                if (root.activeEntry)
+                    Life.spark(root.activeEntry, Theme.yellow, 8);
+            }
+        }
 
         NumberAnimation {
             id: leftAnimation
