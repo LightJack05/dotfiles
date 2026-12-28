@@ -79,6 +79,8 @@ in
 
   home.packages =
     (map gl (with pkgs; [
+      # btop workspace
+      btop
       hyprpicker # SUPER+x color picker
       # Screenshot pipeline (Print: grim | slurp | satty)
       grim

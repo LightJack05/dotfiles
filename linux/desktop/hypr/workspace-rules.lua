@@ -1,6 +1,8 @@
 local on_created_empty = {
     ["special:magic"] = "kitty",
     ["special:music"] = "firefox --new-window https://music.youtube.com",
+    ["special:btop"] = "kitty btop",
+    ["special:intelligence"] = "firefox https://claude.ai/new https://gemini.google.com/app https://antigravity.google.com/remote",
     ["1"] = "firefox",
     ["2"] = "firefox https://discord.com/channels/@me https://web.whatsapp.com https://mail.google.com",
     ["3"] = "firefox https://calendar.google.com https://tasks.google.com https://contacts.google.com",

@@ -75,10 +75,12 @@ function M.setup()
         hl.bind("SUPER + ALT + SHIFT + F" .. i, hl.dsp.window.move({ workspace = 30 + i }))
     end
 
-    hl.bind("SUPER + S",         hl.dsp.workspace.toggle_special("magic"))
+    hl.bind("SUPER + ALT + S",         hl.dsp.workspace.toggle_special("magic"))
     hl.bind("SUPER + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
 
-    hl.bind("SUPER + ALT + P", hl.dsp.workspace.toggle_special("music"))
+    hl.bind("SUPER + ALT + M", hl.dsp.workspace.toggle_special("music"))
+    hl.bind("SUPER + ALT + B", hl.dsp.workspace.toggle_special("btop"))
+    hl.bind("SUPER + ALT + I", hl.dsp.workspace.toggle_special("intelligence"))
 
     hl.bind("SUPER + mouse:272", hl.dsp.window.drag(),   { mouse = true })
     hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), { mouse = true })
