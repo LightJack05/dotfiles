@@ -108,9 +108,7 @@ Grid {
         // Off, dropping by, Clippy mode
         onClicked: {
             if (!Life.pip) {
-                Life.clippy = false;
-                Life.pip = true;
-                Life.visit("bottom", "Hello, world!");
+                Life.wake();
             } else if (!Life.clippy) {
                 Life.clippy = true;
                 Life.tip();

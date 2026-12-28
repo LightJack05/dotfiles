@@ -15,6 +15,10 @@ Item {
     readonly property int icon: 0xf014d
     readonly property string placeholder: "Search clipboard, Shift+Delete removes"
 
+    // For Pip
+    readonly property string topic: "clipboard"
+    readonly property bool lost: clips.length > 0 && found.length === 0
+
     // { id, text, name, image } with the newest first.
     property var clips: []
     readonly property var found: Fuzzy.search(query, clips)

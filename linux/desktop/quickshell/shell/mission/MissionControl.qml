@@ -6,6 +6,7 @@ import Quickshell.Services.UPower
 import Quickshell.Wayland
 import qs.components
 import qs.config
+import qs.life
 import qs.notifications
 import qs.services
 
@@ -639,5 +640,15 @@ Up to ${System.cores.length} run without waiting` }
                 font.weight: Font.Medium
             }
         }
+    }
+
+    // Hangs from the lower edge.
+    PipGuest {
+        x: box.x + 0.2 * box.width * box.scale
+        y: window.topEdge + reveal.value
+        edge: "top"
+        here: window.open
+        topic: "mission"
+        mirror: System.cpu > 0.85 ? "dizzy" : ""
     }
 }

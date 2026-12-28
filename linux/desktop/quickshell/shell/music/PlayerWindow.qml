@@ -6,6 +6,7 @@ import Quickshell.Services.Mpris
 import Quickshell.Wayland
 import qs.components
 import qs.config
+import qs.life
 import qs.services
 
 // The big player, growing out of the bottom border with the spectrum behind it.
@@ -266,5 +267,12 @@ PanelWindow {
                 }
             }
         }
+    }
+
+    PipGuest {
+        x: box.x + box.width - 96
+        y: box.y
+        here: window.open
+        topic: "music"
     }
 }

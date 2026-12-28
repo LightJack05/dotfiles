@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Wayland
 import qs.components
 import qs.config
+import qs.life
 import qs.services
 
 // Launcher, clipboard history and emoji picker: a search field above a list.
@@ -132,6 +133,24 @@ PanelWindow {
         // Clicks on the box don't close it.
         MouseArea {
             anchors.fill: parent
+        }
+
+        PipGuest {
+            id: pip
+
+            readonly property bool lost: window.open && field.text !== "" && (window.picker?.lost ?? false)
+
+            x: parent.width - 84
+            here: window.open
+            topic: window.picker?.topic ?? ""
+            mirror: lost ? "dizzy" : window.picker?.mood ?? ""
+            roomAfter: 84
+            onLostChanged: {
+                if (lost)
+                    react("dizzy", 1500, PipLines.pick("lost"));
+                else
+                    puppet.hush();
+            }
         }
 
         Item {

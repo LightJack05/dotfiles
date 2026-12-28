@@ -16,6 +16,11 @@ Item {
     readonly property int icon: calculating ? 0xf00ec : 0xf0349
     readonly property string placeholder: "Search apps, or = to calculate"
 
+    // For Pip
+    readonly property string topic: "launcher"
+    readonly property bool lost: !calculating && found.length === 0
+    readonly property string mood: /^(pip|cute|cookie)$/i.test(query) ? "love" : calculating && result ? "happy" : ""
+
     readonly property bool calculating: query.startsWith("=")
     readonly property string expression: query.slice(1).trim()
     property string result: ""

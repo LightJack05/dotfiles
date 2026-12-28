@@ -17,6 +17,9 @@ Singleton {
     // Pip speaks up by itself.
     property alias clippy: settings.clippy
 
+    // The window of ours that Pip is visiting, or nothing
+    property var host: null
+
     // Light running around the frame of all screens
     signal pulse(color: color)
     // Something surprised Pip.
@@ -26,6 +29,20 @@ Singleton {
     signal tip
     // Somebody knocked on an edge of a screen.
     signal knock(screen: string, edge: string, place: real)
+
+    // Switches Pip on, and it says hello.
+    function wake(): void {
+        clippy = false;
+        pip = true;
+        hello.restart();
+    }
+
+    // Saving two settings at once makes them flicker for some milliseconds.
+    Timer {
+        id: hello
+        interval: 60
+        onTriggered: root.visit("bottom", "Hello, world!")
+    }
 
     function light(color: color): void {
         if (playful)

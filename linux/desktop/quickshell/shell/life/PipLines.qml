@@ -1,3 +1,5 @@
+pragma Singleton
+
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
@@ -7,12 +9,13 @@ import qs.services
 
 // Everything Pip has to say. It only knows what the shell knows anyway, and
 // keeps it to itself.
-QtObject {
+Singleton {
     id: root
 
-    property ShellScreen screen
+    readonly property ShellScreen screen: Quickshell.screens.find(s => s.name === Monitors.focused) ?? null
 
-    // By occasion: quips, purrs, answers, dizzy, cookies and here
+    // By occasion: quips, purrs, answers, dizzy, cookies and here for Pip itself, the
+    // others for the windows it visits
     readonly property var phrases: JSON.parse(file.text())
 
     readonly property FileView file: FileView {
@@ -25,6 +28,8 @@ QtObject {
     readonly property string app: (focused?.wayland?.appId ?? "").toLowerCase()
     readonly property bool terminal: /kitty|foot|alacritty|ghostty/.test(app)
     readonly property int hour: new Date(clock.date).getHours()
+
+    readonly property bool late: hour >= 23 || hour < 6
 
     readonly property SystemClock clock: SystemClock { precision: SystemClock.Hours }
 

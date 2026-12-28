@@ -30,6 +30,22 @@ Item {
     }
     readonly property var found: Fuzzy.search(query, emojis)
 
+    // For Pip, who makes the face of the selected one
+    readonly property string topic: "emoji"
+    readonly property bool lost: found.length === 0
+    readonly property string mood: {
+        const emoji = found[grid.currentIndex];
+        const words = emoji ? `${emoji.name} ${emoji.words}`.toLowerCase() : "";
+        const moods = {
+            dizzy: /dizzy|sick|vomit|nause|dead|skull|knocked|woozy|spiral|ill\b|poison/,
+            sleepy: /sleep|tired|zzz|yawn|snor|\bbed\b|night/,
+            surprised: /surpris|shock|scream|fear|astonish|gasp|explod|\bomg\b|flushed|boo\b|ghost|scared/,
+            love: /heart|love|kiss|hug|adore|romance|valentine|blush/,
+            happy: /smil|grin|joy|laugh|happy|party|celebrat|\blol\b|haha|tada|cool|yes\b|thumbs up|star/
+        };
+        return Object.keys(moods).find(m => moods[m].test(words)) ?? "";
+    }
+
     readonly property int cell: 46
     readonly property int columns: 8
 

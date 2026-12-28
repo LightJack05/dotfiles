@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Wayland
 import qs.components
 import qs.config
+import qs.life
 import qs.services
 
 // Slides in from the right: quick settings above the notifications.
@@ -107,7 +108,8 @@ PanelWindow {
             anchors.top: header.bottom
             anchors.topMargin: 8
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: Theme.padding
+            // Pip lives below.
+            anchors.bottomMargin: Life.pip ? 72 : Theme.padding
             x: Theme.padding
             width: tiles.width
             clip: true
@@ -134,6 +136,33 @@ PanelWindow {
             }
             displaced: Transition {
                 NumberAnimation { property: "y"; duration: Theme.openDuration; easing.type: Easing.OutBack; easing.overshoot: Theme.overshoot }
+            }
+        }
+
+        PipGuest {
+            id: pip
+
+            property int before: 0
+
+            x: parent.width / 2
+            y: parent.height
+            here: window.open
+            topic: "mail"
+            sleepy: Notifs.dnd
+
+            Connections {
+                target: Notifs
+
+                function onAllChanged(): void {
+                    const now = Notifs.all.length;
+                    if (now === 0 && pip.before > 0) {
+                        pip.react("happy", 2600, PipLines.pick("cleared"));
+                        pip.puppet.confetti();
+                    } else if (now > pip.before) {
+                        pip.react("surprised", 1500, "");
+                    }
+                    pip.before = now;
+                }
             }
         }
 
