@@ -1,8 +1,5 @@
 import QtQuick
 import Quickshell
-import Quickshell.Bluetooth
-import Quickshell.Networking
-import Quickshell.Services.UPower
 import Quickshell.Wayland
 import qs.components
 import qs.config
@@ -77,78 +74,11 @@ PanelWindow {
             anchors.fill: parent
         }
 
-        Grid {
+        QuickSettings {
             id: tiles
-
-            readonly property real tileWidth: (width - spacing) / 2
-
             x: Theme.padding
             y: Theme.padding
             width: parent.width - 2 * Theme.padding
-            columns: 2
-            spacing: 8
-
-            Tile {
-                readonly property WifiDevice device: Networking.devices.values.find(d => d.type === DeviceType.Wifi) ?? null
-
-                visible: device !== null
-                width: tiles.tileWidth
-                icon: Networking.wifiEnabled ? 0xf05a9 : 0xf05aa
-                title: "Wi-Fi"
-                subtitle: !Networking.wifiEnabled ? "Off" : device?.networks.values.find(n => n.connected)?.name ?? "Not connected"
-                active: Networking.wifiEnabled
-                onClicked: Networking.wifiEnabled = !Networking.wifiEnabled
-            }
-            Tile {
-                readonly property BluetoothAdapter adapter: Bluetooth.defaultAdapter
-                readonly property var connected: Bluetooth.devices.values.filter(d => d.connected)
-
-                visible: adapter !== null
-                width: tiles.tileWidth
-                icon: active ? 0xf00af : 0xf00b2
-                title: "Bluetooth"
-                subtitle: !active ? "Off" : connected.length > 1 ? `${connected.length} devices` : connected[0]?.name ?? "Not connected"
-                active: adapter?.enabled ?? false
-                onClicked: adapter.enabled = !adapter.enabled
-            }
-            Tile {
-                width: tiles.tileWidth
-                icon: Notifs.dnd ? 0xf009b : 0xf009a
-                title: "Do not disturb"
-                subtitle: Notifs.dnd ? "Only critical ones" : "Off"
-                active: Notifs.dnd
-                tint: Theme.purple
-                onClicked: Notifs.dnd = !Notifs.dnd
-            }
-            Tile {
-                readonly property var profiles: [PowerProfile.PowerSaver, PowerProfile.Balanced].concat(PowerProfiles.hasPerformanceProfile ? [PowerProfile.Performance] : [])
-                readonly property int current: PowerProfiles.profile
-
-                width: tiles.tileWidth
-                icon: current === PowerProfile.PowerSaver ? 0xf032a : current === PowerProfile.Performance ? 0xf14de : 0xf05d1
-                title: "Power mode"
-                subtitle: current === PowerProfile.PowerSaver ? "Power saver" : current === PowerProfile.Performance ? "Performance" : "Balanced"
-                active: current !== PowerProfile.Balanced
-                tint: current === PowerProfile.PowerSaver ? Theme.green : Theme.orange
-                onClicked: PowerProfiles.profile = profiles[(profiles.indexOf(current) + 1) % profiles.length]
-            }
-            Tile {
-                width: tiles.tileWidth
-                icon: 0xf147d
-                title: "Music wave"
-                subtitle: Players.wave ? "Without windows" : "Off"
-                active: Players.wave
-                tint: Theme.teal
-                onClicked: Players.wave = !Players.wave
-            }
-            Tile {
-                visible: Wallpapers.available
-                width: tiles.tileWidth
-                icon: 0xf0e09
-                title: "Next wallpaper"
-                subtitle: Wallpapers.title
-                onClicked: Wallpapers.next()
-            }
         }
 
         Header {

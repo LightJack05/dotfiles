@@ -11,6 +11,8 @@ Rectangle {
     property alias subtitle: subtitle.text
     property bool active: false
     property color tint: Theme.accent
+    // For narrow places
+    property bool compact: false
 
     signal clicked
 
@@ -28,7 +30,7 @@ Rectangle {
 
     Icon {
         id: icon
-        x: 14
+        x: root.compact ? 9 : 14
         width: 22
         horizontalAlignment: Text.AlignHCenter
         anchors.verticalCenter: parent.verticalCenter
@@ -38,14 +40,15 @@ Rectangle {
 
     Column {
         anchors.left: icon.right
-        anchors.leftMargin: 12
+        anchors.leftMargin: root.compact ? 7 : 12
         anchors.right: parent.right
-        anchors.rightMargin: 10
+        anchors.rightMargin: root.compact ? 5 : 10
         anchors.verticalCenter: parent.verticalCenter
 
         Label {
             id: title
             width: parent.width
+            font.pixelSize: root.compact ? 12 : Theme.fontSize
             elide: Text.ElideRight
             color: root.active ? Theme.accentText : Theme.text
         }

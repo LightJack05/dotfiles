@@ -12,11 +12,12 @@ QtObject {
     property real target
     property real value
     property int openDuration: Theme.openDuration
+    property real overshoot: Theme.overshoot
 
     property NumberAnimation animation: NumberAnimation {
         target: root
         property: "value"
-        easing.overshoot: Theme.overshoot
+        easing.overshoot: root.overshoot
     }
 
     Component.onCompleted: value = target

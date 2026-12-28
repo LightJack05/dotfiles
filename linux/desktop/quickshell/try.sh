@@ -13,7 +13,7 @@ package="$(NIXPKGS_ALLOW_UNFREE=1 nix build --impure --no-link --print-out-paths
 hyprctl eval 'hl.layer_rule({ name = "layerrule-quickshell", blur = true, xray = true, ignore_alpha = 0.3, no_anim = true, match = { namespace = "quickshell" } })' >/dev/null
 
 # The keybinds for the shell, likewise. Reloading Hyprland drops them again.
-for bind in "SPACE apps" "V clipboard" "period emoji" "n notifications" "P player"; do
+for bind in "SPACE apps" "V clipboard" "period emoji" "n notifications" "P player" "I mission-control"; do
     read -r key picker <<<"$bind"
     hyprctl eval "hl.unbind(\"SUPER + $key\"); hl.bind(\"SUPER + $key\", hl.dsp.global(\"quickshell:$picker\"))" >/dev/null
 done

@@ -4,6 +4,7 @@
 
 import Quickshell
 import qs.frame
+import qs.mission
 import qs.music
 import qs.notifications
 import qs.osd
@@ -23,6 +24,8 @@ ShellRoot {
     }
 
     PlayerWindow {}
+
+    MissionControl {}
 
     OsdWindow {}
 

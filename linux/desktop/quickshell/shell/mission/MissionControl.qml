@@ -1,0 +1,556 @@
+import QtQuick
+import Quickshell
+import Quickshell.Hyprland
+import Quickshell.Io
+import Quickshell.Services.UPower
+import Quickshell.Wayland
+import qs.components
+import qs.config
+import qs.notifications
+import qs.services
+
+// A big panel that drops from the middle of the bar: how the machine is doing,
+// what is running, and the quick settings.
+PanelWindow {
+    id: window
+
+    property bool open: false
+
+    readonly property bool covered: Monitors.covered(screen) || !Visibility.shown
+    readonly property int topEdge: covered ? 0 : Theme.barHeight
+
+    readonly property int boxWidth: 1200
+    readonly property int boxHeight: 752
+    // Smaller on small screens
+    readonly property real shrink: Math.min(1, (width - 40) / boxWidth, (height - topEdge - 30) / boxHeight)
+
+    onOpenChanged: {
+        // It has both sliders itself.
+        Osd.volumeCovers += open ? 1 : -1;
+        Osd.brightnessCovers += open ? 1 : -1;
+        if (open) {
+            if (!visible)
+                screen = Quickshell.screens.find(s => s.name === Monitors.focused) ?? Quickshell.screens[0];
+            keys.forceActiveFocus();
+            rocket.launch();
+        }
+    }
+    onVisibleChanged: System.watchers += visible ? 1 : -1
+
+    // Bound in Hyprland as quickshell:mission-control.
+    GlobalShortcut {
+        name: "mission-control"
+        description: "Mission Control"
+        onPressed: window.open = !window.open
+    }
+    IpcHandler {
+        target: "mission-control"
+
+        function toggle(): void { window.open = !window.open; }
+    }
+
+    Reveal {
+        id: reveal
+        target: window.open ? window.boxHeight * window.shrink : 0
+        openDuration: 380
+        // The full bounce would shoot far on something this tall.
+        overshoot: 0.8
+    }
+
+    visible: open || reveal.value > 0
+    color: "transparent"
+    exclusionMode: ExclusionMode.Ignore
+    WlrLayershell.namespace: "quickshell"
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+
+    anchors {
+        top: true
+        bottom: true
+        left: true
+        right: true
+    }
+
+    MouseArea {
+        id: keys
+        anchors.fill: parent
+        focus: true
+        onClicked: window.open = false
+        Keys.onEscapePressed: window.open = false
+    }
+
+    Bump {
+        anchors.fill: parent
+        screen: window.screen
+        edge: "top"
+        base: window.topEdge
+        center: width / 2
+        length: window.boxWidth * window.shrink
+        depth: reveal.value
+    }
+
+    Item {
+        id: box
+
+        x: (parent.width - width * scale) / 2
+        y: window.topEdge + reveal.value - height * scale
+        width: window.boxWidth
+        height: window.boxHeight
+        scale: window.shrink
+        transformOrigin: Item.TopLeft
+
+        // Clicks on the panel don't close it.
+        MouseArea {
+            anchors.fill: parent
+        }
+
+        Item {
+            id: header
+            x: 24
+            y: 16
+            width: parent.width - 48
+            height: 40
+
+            Icon {
+                id: emblem
+                height: parent.height
+                code: 0xf14de
+                font.pixelSize: 24
+                color: Theme.accent
+            }
+            Label {
+                id: name
+                anchors.left: emblem.right
+                anchors.leftMargin: 12
+                height: parent.height
+                text: "MISSION CONTROL"
+                font.pixelSize: 18
+                font.weight: Font.Bold
+                font.letterSpacing: 3
+            }
+
+            Rectangle {
+                readonly property bool nominal: System.issues.length === 0
+
+                anchors.left: name.right
+                anchors.leftMargin: 22
+                anchors.verticalCenter: parent.verticalCenter
+                width: status.width + 38
+                height: 26
+                radius: 13
+                color: Qt.alpha(light.color, 0.16)
+
+                Rectangle {
+                    id: light
+                    x: 12
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 8
+                    height: 8
+                    radius: 4
+                    color: parent.nominal ? Theme.green : Theme.yellow
+
+                    SequentialAnimation on opacity {
+                        running: window.visible
+                        loops: Animation.Infinite
+                        NumberAnimation { to: 0.3; duration: 900; easing.type: Easing.InOutSine }
+                        NumberAnimation { to: 1; duration: 900; easing.type: Easing.InOutSine }
+                    }
+                }
+                Label {
+                    id: status
+                    x: 28
+                    height: parent.height
+                    text: parent.nominal ? "All systems nominal" : System.issues.join("  ·  ")
+                    font.pixelSize: 12
+                    color: light.color
+                }
+            }
+
+            Row {
+                anchors.right: parent.right
+                height: parent.height
+                spacing: 10
+
+                Label {
+                    height: parent.height
+                    text: "Mission time"
+                    font.pixelSize: 12
+                    color: Theme.textDim
+                }
+                Label {
+                    height: parent.height
+                    // Uptime, like in a launch
+                    text: {
+                        const s = Math.floor(System.uptime);
+                        const two = n => String(n).padStart(2, "0");
+                        const days = Math.floor(s / 86400);
+                        return `T+ ${days ? days + "d " : ""}${two(Math.floor(s / 3600) % 24)}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}`;
+                    }
+                    font.pixelSize: 18
+                    font.weight: Font.Bold
+                }
+            }
+        }
+
+        // Left: load over time
+        Pod {
+            id: cpu
+            x: 20
+            y: 68
+            width: 300
+            height: 212
+            order: 0
+            shown: window.open
+            title: "Processor"
+            note: System.model
+
+            Graph {
+                width: parent.width
+                height: 96
+                values: System.cpuHistory
+            }
+            Row {
+                anchors.bottom: parent.bottom
+                width: parent.width
+                height: 48
+
+                Repeater {
+                    model: System.cores.length
+
+                    Item {
+                        id: thread
+
+                        required property int index
+
+                        width: parent.width / System.cores.length
+                        height: parent.height
+
+                        Rectangle {
+                            anchors.fill: parent
+                            anchors.margins: 1
+                            radius: 3
+                            color: Theme.raised
+                        }
+                        Rectangle {
+                            anchors.bottom: parent.bottom
+                            anchors.bottomMargin: 1
+                            x: 1
+                            width: parent.width - 2
+                            height: Math.max(3, (parent.height - 2) * (System.cores[thread.index] ?? 0))
+                            radius: 3
+                            color: orbit.heat(System.cores[thread.index] ?? 0)
+
+                            Behavior on height {
+                                NumberAnimation { duration: 500; easing.type: Easing.OutCubic }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Pod {
+            id: memory
+            x: 20
+            y: cpu.y + cpu.height + 14
+            width: 300
+            height: 212
+            order: 2
+            shown: window.open
+            title: "Memory"
+            note: `${System.size(System.memoryUsed)} of ${System.size(System.memoryTotal)}`
+
+            Graph {
+                width: parent.width
+                height: 74
+                values: System.memoryHistory
+                tint: Theme.purple
+            }
+            Column {
+                anchors.bottom: parent.bottom
+                width: parent.width
+                spacing: 8
+
+                Gauge {
+                    name: "In use"
+                    value: `${Math.round(System.memory * 100)}%`
+                    level: System.memory
+                    tint: Theme.purple
+                }
+                Gauge {
+                    visible: System.swapTotal > 0
+                    name: "Swap"
+                    value: System.swapUsed < 1024 ? "Unused" : System.size(System.swapUsed)
+                    level: System.swapTotal ? System.swapUsed / System.swapTotal : 0
+                    tint: Theme.pink
+                }
+            }
+        }
+
+        // Middle: the planet
+        Pod {
+            id: space
+            x: 334
+            y: 68
+            width: 502
+            height: 438
+            order: 1
+            shown: window.open
+            clip: true
+
+            Orbit {
+                id: orbit
+                parent: space
+                width: parent.width
+                height: parent.height - 62
+                running: window.visible
+            }
+            Rocket {
+                id: rocket
+                parent: space
+                anchors.fill: parent
+            }
+
+            Row {
+                parent: space
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 12
+                x: 12
+                width: parent.width - 24
+                height: 46
+
+                Repeater {
+                    id: vitals
+
+                    model: [
+                        { name: "Temperature", value: System.temperature >= 0 ? `${Math.round(System.temperature)} °C` : "", hot: System.temperature > 85 },
+                        { name: "Graphics", value: System.gpu >= 0 ? `${Math.round(System.gpu * 100)}%` : "", hot: false },
+                        { name: "Clock", value: System.frequency ? `${System.frequency.toFixed(1)} GHz` : "", hot: false },
+                        { name: "Fan", value: System.fan >= 0 ? (System.fan > 0 ? `${Math.round(System.fan)} rpm` : "Off") : "", hot: false },
+                        { name: "Load", value: System.load.toFixed(2), hot: System.cores.length > 0 && System.load > System.cores.length }
+                    ].filter(v => v.value !== "")
+
+                    Column {
+                        required property var modelData
+
+                        width: parent.width / vitals.count
+                        spacing: 2
+
+                        Label {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: parent.modelData.value
+                            font.pixelSize: 16
+                            color: parent.modelData.hot ? Theme.red : Theme.text
+                        }
+                        Label {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            text: parent.modelData.name
+                            font.pixelSize: 11
+                            color: Theme.textDim
+                        }
+                    }
+                }
+            }
+        }
+
+        // Right: controls
+        Pod {
+            id: controls
+            x: 850
+            y: 68
+            width: 330
+            height: 318
+            order: 3
+            shown: window.open
+            title: "Controls"
+
+            Column {
+                width: parent.width
+                spacing: 8
+
+                component Level: Row {
+                    id: level
+
+                    property alias value: slider.value
+                    property alias icon: slider.icon
+                    property alias fill: slider.fill
+
+                    signal moved(value: real)
+
+                    width: parent.width
+                    spacing: 6
+
+                    Slider {
+                        id: slider
+                        width: parent.width - 46
+                        onMoved: value => level.moved(value)
+                    }
+                    Label {
+                        width: 40
+                        height: 28
+                        horizontalAlignment: Text.AlignRight
+                        text: `${Math.round(level.value * 100)}%`
+                        font.pixelSize: 12
+                    }
+                }
+
+                Level {
+                    visible: Audio.available
+                    value: Audio.volume
+                    icon: Audio.icon
+                    fill: Audio.muted ? Theme.textDim : Theme.accent
+                    onMoved: value => Audio.set(value)
+                }
+                Level {
+                    visible: Brightness.available
+                    value: Brightness.value
+                    icon: Brightness.icon
+                    fill: Theme.yellow
+                    onMoved: value => Brightness.set(value)
+                }
+                QuickSettings {
+                    width: parent.width
+                    compact: true
+                }
+            }
+        }
+
+        Pod {
+            id: battery
+
+            readonly property UPowerDevice device: UPower.displayDevice
+            readonly property bool present: device.isLaptopBattery
+            readonly property bool charging: device.state === UPowerDeviceState.Charging
+            readonly property int minutes: Math.round((charging ? device.timeToFull : device.timeToEmpty) / 60)
+
+            x: 850
+            y: controls.y + controls.height + 14
+            width: 330
+            height: 106
+            order: 4
+            shown: window.open
+            title: present ? "Battery" : "Power"
+            note: !present ? "Mains" : minutes > 0 ? `${Math.floor(minutes / 60)} h ${minutes % 60} min ${charging ? "until full" : "left"}` : UPower.onBattery ? "" : "On AC power"
+
+            Gauge {
+                visible: battery.present
+                name: `${Math.round(battery.device.percentage * 100)}%`
+                value: `${Math.abs(battery.device.changeRate).toFixed(1)} W${battery.device.healthSupported ? `  ·  ${Math.round(battery.device.healthPercentage)}% health` : ""}`
+                level: battery.device.percentage
+                // Full is good here.
+                tint: battery.device.percentage > 0.2 || battery.charging ? Theme.green : Theme.red
+                full: true
+            }
+        }
+
+        // Below: storage, network and everything that runs
+        Pod {
+            id: storage
+            x: 20
+            y: 520
+            width: 300
+            height: 212
+            order: 5
+            shown: window.open
+            title: "Storage and network"
+
+            Column {
+                width: parent.width
+                spacing: 8
+
+                Repeater {
+                    model: System.disks.slice(0, 2)
+
+                    Gauge {
+                        required property var modelData
+                        name: modelData.name
+                        value: `${System.size(modelData.used)} of ${System.size(modelData.total)}`
+                        level: modelData.used / modelData.total
+                        tint: Theme.teal
+                    }
+                }
+            }
+            Graph {
+                anchors.bottom: speeds.top
+                anchors.bottomMargin: 6
+                width: parent.width
+                height: System.disks.length > 1 ? 48 : 84
+                values: System.downloadHistory
+                // At least 100 KB/s, or noise would fill the graph.
+                peak: Math.max(100000, ...System.downloadHistory)
+                tint: Theme.green
+            }
+            Row {
+                id: speeds
+                anchors.bottom: parent.bottom
+                spacing: 14
+
+                Label {
+                    text: `↓ ${System.size(System.download / 1024)}B/s`
+                    font.pixelSize: 12
+                    color: Theme.green
+                }
+                Label {
+                    text: `↑ ${System.size(System.upload / 1024)}B/s`
+                    font.pixelSize: 12
+                    color: Theme.textDim
+                }
+            }
+        }
+
+        Pod {
+            id: running
+            x: 334
+            y: 520
+            width: 846
+            height: 212
+            order: 6
+            shown: window.open
+
+            Row {
+                id: columns
+
+                readonly property real share: (width - 3 * spacing) / 100
+                readonly property var stateColor: ({ running: Theme.green, failed: Theme.red, paused: Theme.yellow })
+
+                width: parent.width
+                height: parent.height
+                spacing: 26
+
+                RunningList {
+                    width: 31 * columns.share
+                    height: parent.height
+                    title: "Processes"
+                    icon: 0xf035b
+                    count: "Memory   CPU"
+                    none: "Measuring…"
+                    entries: System.processes.map(p => ({ name: p.name, value: `${p.memory}   ${Math.round(p.cpu)}%`, color: orbit.heat(p.cpu / 100) }))
+                }
+                RunningList {
+                    width: 27 * columns.share
+                    height: parent.height
+                    title: "Services"
+                    icon: 0xf0493
+                    count: System.failed.length ? `${System.failed.length} failed` : `${System.services.length} running`
+                    entries: System.services.map(s => ({ name: s.name, value: s.state === "failed" ? "failed" : "", color: columns.stateColor[s.state] ?? Theme.textDim }))
+                }
+                RunningList {
+                    width: 24 * columns.share
+                    height: parent.height
+                    title: "Containers"
+                    icon: 0xf0868
+                    count: System.containers.length ? `${System.containers.filter(c => c.state === "running").length} of ${System.containers.length}` : ""
+                    entries: System.containers.map(c => ({ name: c.name, value: c.state, color: columns.stateColor[c.state] ?? Theme.textDim }))
+                }
+                RunningList {
+                    width: 18 * columns.share
+                    height: parent.height
+                    title: "Machines"
+                    icon: 0xf0379
+                    count: System.machines.length ? `${System.machines.filter(m => m.state === "running").length} of ${System.machines.length}` : ""
+                    entries: System.machines.map(m => ({ name: m.name, value: m.state === "running" ? "" : m.state, color: columns.stateColor[m.state] ?? Theme.textDim }))
+                }
+            }
+        }
+    }
+}
