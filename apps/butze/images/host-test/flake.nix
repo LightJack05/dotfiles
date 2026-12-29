@@ -21,6 +21,6 @@
             ...
         }:
         {
-            nixosConfigurations.butze = nixos-config.nixosConfigurations.butze-headless;
+            nixosConfigurations.butze = nixos-config.nixosConfigurations.butze-host;
         };
 }
