@@ -65,23 +65,21 @@ Column {
     }
 
     Header {
-        text: "Network"
+        text: Flight.active ? "Flight mode" : "Network"
         IconButton { code: 0xf0493; onClicked: Apps.run("nm-connection-editor") }
+        IconButton {
+            visible: Flight.available
+            code: 0xf001d
+            fill: Flight.active ? Theme.orange : "transparent"
+            iconColor: Flight.active ? Theme.accentText : Theme.text
+            onClicked: Flight.toggle()
+        }
         Toggle {
             anchors.verticalCenter: parent.verticalCenter
             visible: root.wifi !== null
             checked: Networking.wifiEnabled
             onToggled: Networking.wifiEnabled = !Networking.wifiEnabled
         }
-    }
-
-    Entry {
-        visible: Flight.available
-        icon: Flight.active ? 0xf001d : 0xf001e
-        title: "Flight mode"
-        subtitle: Flight.active ? "On" : ""
-        active: Flight.active
-        onClicked: Flight.toggle()
     }
 
     Repeater {
