@@ -134,7 +134,7 @@
             homeModules.desktop = mkHomeModule ./profiles/desktop.nix;
             homeModules.headless = mkHomeModule ./profiles/headless.nix;
             homeModules.butze = mkHomeModule ./profiles/butze.nix;
-            homeModules.butze-host = mkHomeModule ./profiles/butze-host.nix;
+            homeModules.butze-headless = mkHomeModule ./profiles/butze-headless.nix;
             homeModules.minimal = mkHomeModule ./profiles/minimal.nix;
             homeModules.macos-minimal = mkHomeModule ./profiles/macos-minimal.nix;
             homeModules.macos = mkHomeModule ./profiles/macos.nix;
