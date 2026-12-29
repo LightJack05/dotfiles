@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 
-// What to flash at the bottom: the volume, the brightness or the track.
+// What to flash at the bottom: the volume, the brightness, the track or flight mode.
 Singleton {
     id: root
 
@@ -133,6 +133,12 @@ Singleton {
             if (root.audioSettled)
                 root.flash("volume");
         }
+    }
+
+    Connections {
+        target: Flight
+
+        function onToggled(): void { root.flash("flight"); }
     }
 
     Connections {

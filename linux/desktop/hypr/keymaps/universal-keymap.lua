@@ -97,6 +97,8 @@ function M.setup()
     hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd("brightnessctl s 5%+"),                           { repeating = true })
     hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl s 5%-"),                           { repeating = true })
 
+    hl.bind("XF86RFKill",            hl.dsp.global("quickshell:flight-mode"),                          { locked = true })
+
     hl.bind("SUPER + left",  hl.dsp.focus({ workspace = "-1" }))
     hl.bind("SUPER + right", hl.dsp.focus({ workspace = "+1" }))
     hl.bind("SUPER + h",     hl.dsp.focus({ workspace = "-1" }))

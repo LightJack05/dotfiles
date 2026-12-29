@@ -41,7 +41,23 @@ Grid {
         title: "Bluetooth"
         subtitle: !active ? "Off" : connected.length > 1 ? `${connected.length} devices` : connected[0]?.name ?? "Not connected"
         active: adapter?.enabled ?? false
-        onClicked: adapter.enabled = !adapter.enabled
+        onClicked: Flight.setBluetooth(!adapter.enabled)
+    }
+    Tile {
+        visible: Flight.available
+        width: root.tileWidth
+        compact: root.compact
+        icon: Flight.active ? 0xf001d : 0xf001e
+        title: "Flight mode"
+        subtitle: {
+            if (!Flight.active)
+                return "Off";
+            const on = [Networking.wifiEnabled ? "Wi-Fi" : "", Bluetooth.defaultAdapter?.enabled ? "Bluetooth" : ""].filter(n => n);
+            return on.length ? `${on.join(", ")} on` : "All radios off";
+        }
+        active: Flight.active
+        tint: Theme.orange
+        onClicked: Flight.toggle()
     }
     Tile {
         width: root.tileWidth
@@ -77,7 +93,8 @@ Grid {
         onClicked: Players.wave = !Players.wave
     }
     Tile {
-        visible: Wallpapers.available
+        // No room for it in Mission Control
+        visible: Wallpapers.available && !root.compact
         width: root.tileWidth
         compact: root.compact
         icon: 0xf0e09

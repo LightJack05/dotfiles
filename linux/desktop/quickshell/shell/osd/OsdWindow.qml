@@ -12,6 +12,7 @@ PanelWindow {
 
     readonly property bool volume: Osd.kind === "volume"
     readonly property bool track: Osd.kind === "track"
+    readonly property bool flight: Osd.kind === "flight"
     readonly property real value: volume ? Audio.volume : Brightness.value
 
     // Without the border, grow out of the screen edge.
@@ -105,7 +106,26 @@ PanelWindow {
     }
 
     Row {
-        visible: !window.track
+        visible: window.flight
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: parent.height - window.base - window.depth + (window.boxHeight - height) / 2
+        spacing: 12
+
+        Icon {
+            height: 28
+            code: Flight.active ? 0xf001d : 0xf001e
+            font.pixelSize: 22
+            color: Flight.active ? Theme.orange : Theme.text
+        }
+        Label {
+            height: 28
+            text: Flight.active ? "Flight mode on" : "Flight mode off"
+            font.pixelSize: 14
+        }
+    }
+
+    Row {
+        visible: !window.track && !window.flight
         anchors.horizontalCenter: parent.horizontalCenter
         // Moves with the box.
         y: parent.height - window.base - window.depth + (window.boxHeight - height) / 2

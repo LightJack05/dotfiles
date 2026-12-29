@@ -1,5 +1,12 @@
 { pkgs, config, ... }:
 
+let
+  # Flight mode, and its key
+  wireless-switch = pkgs.runCommandCC "wireless-switch" { } ''
+    mkdir -p $out/bin
+    $CC -O2 -Wall -Wextra -Werror -o $out/bin/wireless-switch ${./wireless-switch.c}
+  '';
+in
 {
   programs.quickshell = {
     enable = true;
@@ -19,6 +26,7 @@
     pkgs.cava # spectrum for the music player
     pkgs.libqalculate # calculator in the launcher
     pkgs.wtype # types the picked emoji
+    wireless-switch
     pkgs.bluetui # pairs new devices, opened from the bluetooth popout
   ];
 }

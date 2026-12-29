@@ -28,7 +28,7 @@ Column {
         text: "Bluetooth"
         Toggle {
             checked: root.adapter?.enabled ?? false
-            onToggled: root.adapter.enabled = !root.adapter.enabled
+            onToggled: Flight.setBluetooth(!root.adapter.enabled)
         }
     }
 

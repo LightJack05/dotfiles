@@ -94,6 +94,14 @@ Item {
 
             Icon {
                 height: parent.height
+                visible: Flight.active
+                code: 0xf001d
+                color: Theme.orange
+            }
+            Icon {
+                height: parent.height
+                // The plane says it already.
+                visible: !Flight.active || network.wired || Networking.wifiEnabled
                 code: {
                     if (network.wired)
                         return 0xf0200;

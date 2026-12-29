@@ -75,6 +75,15 @@ Column {
         }
     }
 
+    Entry {
+        visible: Flight.available
+        icon: Flight.active ? 0xf001d : 0xf001e
+        title: "Flight mode"
+        subtitle: Flight.active ? "On" : ""
+        active: Flight.active
+        onClicked: Flight.toggle()
+    }
+
     Repeater {
         model: root.wired
 
