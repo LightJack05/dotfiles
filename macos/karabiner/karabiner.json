@@ -139,7 +139,7 @@
                         ]
                     },
                     {
-                        "description": "Caps Lock -> window-manager modifier (Ctrl+Option+Command)",
+                        "description": "Caps Lock -> window-manager modifier (right Ctrl+Option+Command)",
                         "manipulators": [
                             {
                                 "type": "basic",
@@ -153,10 +153,10 @@
                                 },
                                 "to": [
                                     {
-                                        "key_code": "left_control",
+                                        "key_code": "right_control",
                                         "modifiers": [
-                                            "left_option",
-                                            "left_command"
+                                            "right_option",
+                                            "right_command"
                                         ]
                                     }
                                 ],
