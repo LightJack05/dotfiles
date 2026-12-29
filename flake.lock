@@ -8,11 +8,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798245246,
-        "narHash": "sha256-v8R7buEU5aW38NlPkHasYSiEr8tfwz9DB1bzRF3bpQo=",
+        "lastModified": 1798405597,
+        "narHash": "sha256-UKBDkkp6pGlMki1BUIp9BeP4wjOJsecVR3B4GOJtJ3A=",
         "owner": "LightJack05",
         "repo": "butze",
-        "rev": "5a0db0670e79f15fc32617c30d91ec0e77a15d20",
+        "rev": "81074ef0fe9925d0470663cb115970c97d89a318",
         "type": "github"
       },
       "original": {
