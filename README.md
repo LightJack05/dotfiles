@@ -48,6 +48,9 @@ Karabiner turns the MacBook keyboard into a PC-style layout (built-in keyboard o
 #### macOS desktop
 `macos/desktop/` is the counterpart of `linux/desktop/`: OmniWM takes the place of both Hyprland and Quickshell. The keys are the same as on Linux, see its [README](macos/desktop/omniwm/README.md) for the few differences and how to change things. It needs Apple Silicon and macOS 27.
 
+#### Switching between the macOS profiles
+Settings and copied files that the new profile no longer has are reset (`macos/cleanup/`): settings to the default of macOS, not to what they were before. Everything else you change by hand stays. Some settings only show after logging out, and permissions and the login items of other apps stay as they are. For testing like an end user, a second user account is closer to the real thing.
+
 #### One-time manual steps on a fresh Mac
 - Approve the Karabiner driver and give it Input Monitoring.
 - Add the `US Custom` input source (System Settings → Keyboard → Input Sources; log out once after the first install).

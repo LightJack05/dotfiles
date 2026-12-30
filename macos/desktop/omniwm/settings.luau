@@ -76,8 +76,9 @@ local settings: OmniWMSettings = {
     },
     clipboard = { historyEnabled = true },
     -- Apps whose icons move from the menu bar into the bar of the shell. macOS
-    -- doesn't tell which there are, so list them here.
-    hiddenBar = { enabled = true, hiddenBundleIDs = { "cc.ffitch.shottr", "com.lujjjh.LinearMouse" } },
+    -- doesn't tell which there are, so list them here. Only for apps that this
+    -- desktop brings: the icon can stay hidden after switching to another profile.
+    hiddenBar = { enabled = true, hiddenBundleIDs = { "cc.ffitch.shottr" } },
     commandPalette = { openExpanded = true },
     launcher = { shell = "zsh", terminal = "kitty" },
     quakeTerminal = { enabled = false },
