@@ -122,6 +122,8 @@ function frame.content(s: Surface)
         dy = if s.edge == "top" then -24 elseif s.edge == "bottom" then 24 else 0,
     }
     local appear: any, exit: any = table.clone(from), table.clone(from)
+    -- Not before there is glass behind it
+    appear.delay = 0.07
     appear.animate = s.spring or theme.bounce
     exit.animate = theme.leave
     local props: { [any]: any } = kit.at({
