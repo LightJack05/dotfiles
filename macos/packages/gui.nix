@@ -11,10 +11,7 @@
   home.packages = with pkgs; [
     firefox
     google-chrome
-    antigravity-ide
     audacity
-    blender
-    mpv
     obsidian
     libreoffice-bin # libreoffice is Linux-only
 
