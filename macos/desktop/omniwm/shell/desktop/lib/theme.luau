@@ -27,6 +27,7 @@ local theme = {
 
     -- How far the wallpaper and the windows blur behind the frame
     blur = 40,
+    saturation = 1.2,
     -- Rounds the inner corners where something grows out of the frame.
     blend = 14,
 

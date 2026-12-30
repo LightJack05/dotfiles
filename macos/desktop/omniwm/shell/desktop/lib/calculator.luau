@@ -6,7 +6,8 @@ local calculator = {}
 
 local functions: { [string]: (number) -> number } = {
     sqrt = math.sqrt, abs = math.abs, sin = math.sin, cos = math.cos, tan = math.tan, asin = math.asin, acos = math.acos,
-    atan = math.atan, exp = math.exp, ln = function(value) return math.log(value) end, log = math.log10, floor = math.floor, ceil = math.ceil, round = math.round,
+    atan = math.atan, exp = math.exp, ln = function(value) return math.log(value) end, log = math.log10, floor = math.floor,
+        ceil = math.ceil, round = math.round,
 }
 local constants: { [string]: number } = { pi = math.pi, e = math.exp(1), tau = 2 * math.pi }
 

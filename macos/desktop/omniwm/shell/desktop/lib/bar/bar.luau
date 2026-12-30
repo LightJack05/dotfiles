@@ -17,7 +17,7 @@ type Module = {
     popout: string?,
     tint: string?,
     onClick: ((any) -> ())?,
-    onRightClick: ((any) -> ())?,
+    onRightClick: (string | ((any) -> ()))?,
     -- One notch of the mouse wheel is 1; trackpads send fractions.
     onScroll: ((any, number) -> ())?,
 }
@@ -132,7 +132,8 @@ local function modules(ctx: any, height: number, room: number, tight: number): {
     if brightness and brightness.available then
         list[#list + 1] = {
             name = "backlight", popout = "backlight",
-            parts = { icon(audio.brightnessIcon(brightness.value)), if tight < 2 then label(`{math.round(brightness.value)}%`) else nil } :: any,
+            parts = { icon(audio.brightnessIcon(brightness.value)),
+                if tight < 2 then label(`{math.round(brightness.value)}%`) else nil } :: any,
             onScroll = function(next: any, steps: number)
                 local now = next.data.brightness
                 audio.setBrightness(math.clamp((if now then now.value else 0) / 100 + steps * 0.05, 0, 1))
@@ -156,26 +157,40 @@ local function modules(ctx: any, height: number, room: number, tight: number): {
         }
     end
 
-    local now = kit.now(ctx)
+    local date, time
+    if power and power.lowPower and data.clock then
+        -- Seconds wake the shell sixty times a minute; even os.time and os.date
+        -- count as asking for them. These two change once a minute.
+        date, time = data.date, { digits(ctx, height, data.clock) }
+    else
+        local now = kit.now(ctx)
+        date = os.date("!%Y-%m-%d", now) :: string
+        time = { digits(ctx, height, os.date("!%H:%M", now) :: string), label(os.date("!:%S", now) :: string) }
+    end
     list[#list + 1] = {
         name = "calendar", popout = "calendar",
-        parts = {
-            if tight < 1 then label(os.date("!%Y-%m-%d", now) :: string, { color = theme.textDim }) else kit.space(0, height),
-            kit.row(0, { digits(ctx, height, os.date("!%H:%M", now) :: string), label(os.date("!:%S", now) :: string) }, height),
-        },
+        parts = { if tight < 1 then label(date, { color = theme.textDim }) else kit.space(0, height), kit.row(0, time, height) },
     }
 
     local notifications = data.notifications
     local count = if notifications then #notifications.items else 0
+    -- Rings when there is one more.
+    local state = ctx.state
+    if state.unread and count > state.unread then
+        state.rings = (state.rings or 0) + 1
+    end
+    state.unread = count
     local bell = { kit.icon(if count > 0 then 0xf009a else 0xf009c, {
         color = if count > 0 then theme.accent else nil, h = height,
-        -- Rings when there is one more.
-        pulse = { key = "bell-" .. count, duration = 0.64, rotate = { 0, 14, 24, 8, -14, -20, -6, 9, 13, 3, -6, -8, -3, 0 } },
+        pulse = if not state.rings or not state.playful then nil else {
+            key = "bell-" .. state.rings, duration = 0.64, rotate = { 0, 14, 24, 8, -14, -20, -6, 9, 13, 3, -6, -8, -3, 0 },
+        },
     }) }
     if count > 0 then
         bell[2] = label(tostring(count), { color = theme.accent })
     end
-    list[#list + 1] = { name = "notifications", parts = bell, onClick = function() omniwm.invokeFlexCommand("Notifications") end }
+    list[#list + 1] = { name = "notifications", parts = bell, onClick = function() omniwm.invokeFlexCommand("Notifications") end,
+        onRightClick = "focus settings" }
     return list
 end
 
@@ -205,7 +220,7 @@ local function drawModule(ctx: any, m: Module, x: number, width: number, height:
                 click(next)
             end
         end else nil,
-        onRightClick = if right then function(next) right(next) end else nil,
+        onRightClick = right,
         onScroll = if scroll then function(next, event) scroll(next, kit.steps(event)) end else nil,
         pressScale = if m.name ~= "tray" then 0.9 else nil, pressAnimate = if m.name ~= "tray" then theme.bounce else nil,
         ui.box({

@@ -12,7 +12,8 @@ return function(ctx: any): kit.Part
     local ends = kit.label(ctx, total, dim)
     local texts = kit.column(width, 4, {
         kit.label(ctx, if media and media.title ~= "" then media.title else "Unknown title", { size = 15, w = width }),
-        kit.label(ctx, if media then (if media.artist ~= "" then media.artist else media.app) else "", { w = width, color = theme.textDim }),
+        kit.label(ctx, if media then (if media.artist ~= "" then media.artist else media.app) else "",
+            { w = width, color = theme.textDim }),
         music.seekBar(ctx, width, 5),
         kit.canvas({ w = width, h = 34 }, {
             { kit.label(ctx, passed, dim), 0, 0 },

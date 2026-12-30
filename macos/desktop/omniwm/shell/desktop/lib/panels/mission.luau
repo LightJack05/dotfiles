@@ -39,7 +39,8 @@ local function pod(ctx: any, w: number, h: number, order: number, title: string?
     if title then
         local heading = kit.label(ctx, title, { h = 16 })
         items[#items + 1] = { heading, 16, 12 }
-        items[#items + 1] = { kit.label(ctx, note or "", { size = 11, h = 16, w = w - heading.w - 42, align = "trailing", color = theme.textDim }),
+        items[#items + 1] = { kit.label(ctx, note or "", { size = 11, h = 16, w = w - heading.w - 42, align = "trailing",
+            color = theme.textDim }),
             heading.w + 26, 12 }
     end
     -- They pop in one after the other.
@@ -63,7 +64,8 @@ local function processor(ctx: any): kit.Part
         items[#items + 1] = { {
             node = ui.stack({
                 key = "core-" .. index, w = step - 2, h = 46, radius = 3, fill = theme.raised, help = `Core {index}: {math.round(busy)}%`,
-                ui.box({ key = "level", align = "bottom", w = step - 2, h = math.max(3, 46 * load), radius = 3, fill = theme.heat(load), animate = 0.5 }),
+                ui.box({ key = "level", align = "bottom", w = step - 2, h = math.max(3, 46 * load), radius = 3, fill = theme.heat(load),
+                    animate = 0.5 }),
             }),
             w = step - 2, h = 46,
         }, 16 + (index - 1) * step + 1, 149 }
@@ -76,11 +78,13 @@ local function memory(ctx: any): kit.Part
     local used, total = if system then system.memory.used else 0, if system then system.memory.total else 1
     local items: Items = {
         { kit.graph(268, 74, history.memory, 1, theme.purple, span), 16, 40 },
-        { kit.gauge(ctx, 268, { key = "used", name = "In use", value = `{math.round(100 * used / total)}%`, level = used / total, tint = theme.purple }), 16, 128 },
+        { kit.gauge(ctx, 268, { key = "used", name = "In use", value = `{math.round(100 * used / total)}%`, level = used / total,
+            tint = theme.purple }), 16, 128 },
     }
     local swap = detail and detail.swap
     if swap and swap.total > 0 then
-        items[3] = { kit.gauge(ctx, 268, { key = "swap", name = "Swap", value = if swap.used < 1048576 then "Unused" else size(ctx, swap.used),
+        items[3] = { kit.gauge(ctx, 268, { key = "swap", name = "Swap", value = if swap.used < 1048576 then "Unused" else size(ctx,
+            swap.used),
             level = swap.used / swap.total, tint = theme.pink }), 16, 164 }
     end
     return pod(ctx, 300, 212, 2, "Memory", `{size(ctx, used)} of {size(ctx, total)}`, items)
@@ -98,12 +102,14 @@ local function space(ctx: any): kit.Part
         end
     end
     local thermal, sensors, detail = data.thermal, data.sensors, data.cpuDetail
-    vital("Temperature", if thermal and thermal.cpu then `{math.round(thermal.cpu)} °C` else nil, thermal and thermal.cpu and thermal.cpu > 95)
+    vital("Temperature", if thermal and thermal.cpu then `{math.round(thermal.cpu)} °C` else nil,
+        thermal and thermal.cpu and thermal.cpu > 95)
     vital("Graphics", if data.gpu then `{math.round(data.gpu)}%` else nil)
     vital("Power", if sensors and sensors.system then string.format("%.1f W", sensors.system) else nil)
     local fan = sensors and sensors.fans[1]
     vital("Fan", if fan and fan.rpm then (if fan.rpm > 0 then `{math.round(fan.rpm)} rpm` else "Off") else nil)
-    vital("Load", if detail and detail.load[1] then string.format("%.2f", detail.load[1]) else nil, detail and detail.load[1] and detail.load[1] > #detail.cores)
+    vital("Load", if detail and detail.load[1] then string.format("%.2f", detail.load[1]) else nil,
+        detail and detail.load[1] and detail.load[1] > #detail.cores)
     local step = (w - 24) / math.max(1, #vitals)
     for index, v in vitals do
         items[#items + 1] = { kit.column(step, 2, {
@@ -123,7 +129,8 @@ local function controls(ctx: any): kit.Part
             fill = if ctx.data.muted then theme.textDim else nil, onChange = function(_, to) audio.set(to) end })
     end
     if brightness and brightness.available then
-        parts[#parts + 1] = kit.level(ctx, width, { key = "brightness", value = brightness.value / 100, icon = audio.brightnessIcon(brightness.value),
+        parts[#parts + 1] = kit.level(ctx, width, { key = "brightness", value = brightness.value / 100,
+            icon = audio.brightnessIcon(brightness.value),
             fill = theme.yellow, onChange = function(_, to) audio.setBrightness(to) end })
     end
     parts[#parts + 1] = quick.tiles(ctx, width, { compact = true })
@@ -151,7 +158,8 @@ local function storage(ctx: any): kit.Part
     local system, speeds = ctx.data.system, ctx.data.network
     local items: Items = {}
     if system then
-        items[1] = { kit.gauge(ctx, 268, { key = "disk", name = "Macintosh HD", value = `{size(ctx, system.disk.used)} of {size(ctx, system.disk.total)}`,
+        items[1] = { kit.gauge(ctx, 268, { key = "disk", name = "Macintosh HD",
+            value = `{size(ctx, system.disk.used)} of {size(ctx, system.disk.total)}`,
             level = system.disk.used / math.max(1, system.disk.total), tint = theme.teal }), 16, 40 }
     end
     local down = if ctx.data.networkHistory then ctx.data.networkHistory.down else {}
@@ -181,8 +189,10 @@ local function processes(ctx: any): kit.Part
         local x, y = 16 + column * 415, 40 + row * 23
         local percent = tonumber(cpu) or 0
         items[#items + 1] = { kit.label(ctx, name, { w = 250, h = 20, size = 12 }), x, y }
-        items[#items + 1] = { kit.label(ctx, `{share}%`, { w = 60, h = 20, size = 12, align = "trailing", color = theme.textDim }), x + 255, y }
-        items[#items + 1] = { kit.label(ctx, `{math.round(percent)}%`, { w = 60, h = 20, size = 12, align = "trailing", color = theme.heat(percent / 100) }), x + 325, y }
+        items[#items + 1] = { kit.label(ctx, `{share}%`, { w = 60, h = 20, size = 12, align = "trailing", color = theme.textDim }),
+            x + 255, y }
+        items[#items + 1] = { kit.label(ctx, `{math.round(percent)}%`, { w = 60, h = 20, size = 12, align = "trailing",
+            color = theme.heat(percent / 100) }), x + 325, y }
         index += 1
     end
     if index == 0 then
@@ -213,11 +223,13 @@ local function header(ctx: any): Items
         letters[#letters + 1] = if letter == " " then kit.space(5, 40) else kit.label(ctx, letter, { size = 18, weight = "bold", h = 40 })
     end
     local name = kit.row(3, letters, 40)
-    local status = kit.label(ctx, if #issues == 0 then "All systems nominal" else table.concat(issues, "  ·  "), { size = 12, h = 26, color = color })
+    local status = kit.label(ctx, if #issues == 0 then "All systems nominal" else table.concat(issues, "  ·  "),
+        { size = 12, h = 26, color = color })
     local uptime = if system then math.floor(system.uptime) else 0
     local days = uptime // 86400
     -- Uptime, like in a launch
-    local clock = kit.label(ctx, string.format("T+ %s%02d:%02d:%02d", if days > 0 then days .. "d " else "", uptime // 3600 % 24, uptime // 60 % 60, uptime % 60),
+    local clock = kit.label(ctx, string.format("T+ %s%02d:%02d:%02d", if days > 0 then days .. "d " else "", uptime // 3600 % 24,
+        uptime // 60 % 60, uptime % 60),
         { size = 18, weight = "bold", h = 40 })
     local time = kit.label(ctx, "Mission time", { size = 12, h = 40, color = theme.textDim })
     return {

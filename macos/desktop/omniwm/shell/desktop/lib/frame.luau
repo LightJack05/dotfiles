@@ -93,13 +93,40 @@ local function shape(g: Geometry, s: Surface)
     } :: any)
 end
 
-function frame.glass(g: Geometry, surfaces: { Surface }, extra: any?)
+-- Blurring what is behind costs power: macOS does it for the size of the whole
+-- body, which is the screen, whenever something below moves. The border and the
+-- bar only have the wallpaper behind them, so the body blurs while something is
+-- open, and a bit longer for what is closing. Otherwise only the bar does.
+function frame.blurs(ctx: any, open: boolean): boolean
+    local state = ctx.state
+    if open then
+        state.blur = "open"
+    elseif state.blur == "open" then
+        state.blur = "closing"
+        omniwm.after(0.5, function()
+            if state.blur == "closing" then
+                state.blur = nil
+            end
+        end)
+    end
+    return state.blur ~= nil
+end
+
+function frame.barBlur(g: Geometry)
+    return ui.box(kit.at({ key = "bar-blur", w = g.size.w, h = g.bar, material = "regular", fill = 0, blurRadius = theme.blur,
+        saturation = theme.saturation,
+        decorative = true }, 0, 0))
+end
+
+-- Extra is one more shape to melt into it.
+function frame.glass(g: Geometry, surfaces: { Surface }, blurs: boolean, extra: any?)
     local inner = g.inner
     -- OmniWM draws rounded inner corners only when the outside of the frame is
     -- well beyond the screen.
     local thick = 2 * theme.blend + g.bar + 2 * theme.radius
     local body: { [any]: any } = kit.at({
-        key = "frame", w = g.size.w, h = g.size.h, fill = theme.frame, blurRadius = theme.blur, saturation = 1.2,
+        key = "frame", w = g.size.w, h = g.size.h, fill = theme.frame,
+        backdrop = blurs, blurRadius = if blurs then theme.blur else nil, saturation = if blurs then theme.saturation else nil,
         blend = theme.blend, rim = 0.12, shadow = 0,
         ui.shape({
             key = "border", shape = "frame", align = "topLeading", dx = inner.x - thick, dy = inner.y - thick,

@@ -267,7 +267,8 @@ function kit.graph(width: number, height: number, values: { number }, peak: numb
     return {
         node = ui.stack({
             w = width, h = height,
-            ui.path({ w = width, h = height, fill = theme.alpha(tint, 0.18), d = `{line} L {width} {height} L {string.format("%.1f", left)} {height} Z` }),
+            ui.path({ w = width, h = height, fill = theme.alpha(tint, 0.18),
+                d = `{line} L {width} {height} L {string.format("%.1f", left)} {height} Z` }),
             ui.path({ w = width, h = height, border = tint, borderWidth = 2, fill = 0, d = line }),
         }),
         w = width, h = height,

@@ -9,8 +9,9 @@ local frame = require("../lib/frame")
 local life = require("../lib/life")
 local orbit = require("../lib/orbit")
 local osd = require("../lib/osd")
-local pip = require("../lib/pip")
+local pip = require("../lib/pip/pip")
 local popouts = require("../lib/popout-state")
+local saved = require("../lib/saved")
 local theme = require("../lib/theme")
 
 local contents: { [string]: (any, string?) -> any } = {
@@ -75,13 +76,19 @@ function render(ctx: any)
         end
         surfaces[#surfaces + 1] = surface
     end
+    osd.watch(ctx)
     local pop = popouts.current(ctx)
     local message = osd.surface(ctx, g, (if panel then shows[vars.mode] else shows[if pop then pop.name else ""]) or {})
     if message then
         surfaces[#surfaces + 1] = message
     end
     local guest = pip.place(ctx, g, if panel then vars.mode else nil, place)
-    local tree: { [any]: any } = { w = g.size.w, h = g.size.h, frame.glass(g, surfaces, if guest then pip.foot(ctx, guest) else nil), strip }
+    local tree: { [any]: any } = {
+        w = g.size.w, h = g.size.h,
+        frame.barBlur(g),
+        frame.glass(g, surfaces, frame.blurs(ctx, #surfaces > 0), if guest then pip.foot(ctx, guest) else nil),
+        strip,
+    }
     local lights = life.draw(ctx, g)
     if lights then
         tree[#tree + 1] = lights
@@ -99,13 +106,7 @@ function render(ctx: any)
 end
 
 local function start(ctx: any)
-    local settings = ctx.data.settings or {}
-    local state = ctx.state
-    for _, name in { "playful", "pip" } do
-        -- The tiles in the notification panel win over shell.luau.
-        local saved = omniwm.store.get(name)
-        state[name] = if saved ~= nil then saved else settings[name] ~= false
-    end
+    saved.load(ctx)
     pip.wait(ctx)
     life.start(ctx)
 end

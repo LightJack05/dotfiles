@@ -298,7 +298,8 @@ end
 bind("W", modes["config-wallpaper"], { mode = "config" })
 bind("B", modes["config-shell"], { mode = "config" })
 bind("R", thenLeave({ apps.wallpaper }, "Next wallpaper"), { mode = "config-wallpaper" })
-bind("R", thenLeave({ "/bin/sh", "-c", `/bin/launchctl kickstart -k "gui/$(id -u)/{apps.agent}"` }, "Restarting OmniWM"), { mode = "config-shell" })
+bind("R", thenLeave({ "/bin/sh", "-c", `/bin/launchctl kickstart -k "gui/$(id -u)/{apps.agent}"` }, "Restarting OmniWM"),
+    { mode = "config-shell" })
 
 -- The panels of the shell
 local playerMode = omniwm.keymap.mode("player")
@@ -346,13 +347,15 @@ for chord, key in {
 } :: { [string]: string } do
     bind(chord, function(ctx) tell(ctx, "key", key) end, { mode = "player", reads = whereReads })
 end
-for chord, key in { K = "volume-up", ["Up Arrow"] = "volume-up", J = "volume-down", ["Down Arrow"] = "volume-down" } :: { [string]: string } do
+for chord, key in { K = "volume-up", ["Up Arrow"] = "volume-up", J = "volume-down",
+    ["Down Arrow"] = "volume-down" } :: { [string]: string } do
     bind(chord, function(ctx) tell(ctx, "key", key) end, { mode = "player", reads = whereReads, repeatWhileHeld = true })
 end
 -- A mode needs a key.
 bind("Q", cmd.exitKeyboardMode(), { mode = "mission-control" })
 bind("Q", cmd.exitKeyboardMode(), { mode = "notifications" })
-for chord, step in { ["Left Arrow"] = "-1 0", ["Right Arrow"] = "1 0", ["Up Arrow"] = "0 -1", ["Down Arrow"] = "0 1" } :: { [string]: string } do
+for chord, step in { ["Left Arrow"] = "-1 0", ["Right Arrow"] = "1 0", ["Up Arrow"] = "0 -1",
+    ["Down Arrow"] = "0 1" } :: { [string]: string } do
     bind(chord, function(ctx) tell(ctx, "emoji-move", step) end, { mode = "emoji", reads = whereReads, repeatWhileHeld = true })
 end
 

@@ -54,7 +54,8 @@ local function lights(g: any, light: any): any
                 key = name .. index, w = size, h = size, radius = size / 2, opacity = fade * fade,
                 fill = if index < 2 then theme.lighter(light.color, 1.5) else light.color,
                 pulse = { key = "run-" .. light.id, duration = 1.3, dx = along, dy = down },
-                if index < 8 then ui.box({ w = 3.4 * size, h = 3.4 * size, radius = 1.7 * size, fill = theme.alpha(light.color, 0.13) }) else nil,
+                if index < 8 then ui.box({ w = 3.4 * size, h = 3.4 * size, radius = 1.7 * size,
+                    fill = theme.alpha(light.color, 0.13) }) else nil,
             } :: any, restX - size / 2, restY - size / 2))
         end
     end

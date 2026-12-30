@@ -16,7 +16,7 @@ return {
         backgroundOpacity = 0,
     },
     widgets = {
-        desktop = { layout = "frame", playful = true, pip = true },
+        desktop = { layout = "frame", playful = true, pip = true, announce = true },
     },
     island = {
         root = "desktop",

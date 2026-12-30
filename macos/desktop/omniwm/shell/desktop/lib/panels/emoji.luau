@@ -2,7 +2,7 @@
 -- The emoji picker, like pickers/EmojiGrid.qml. Copies the picked one, as
 -- OmniWM can't type. The arrow keys are the mode "emoji" of init.luau.
 
-local all = require("../emojis")
+local all = require("../data/emojis")
 local kit = require("../kit")
 local theme = require("../theme")
 
@@ -157,7 +157,8 @@ function emoji.surface(ctx: any, g: any): any
     }
     local place = s.index - 1 - s.top * columns
     if #s.found > 0 and place >= 0 and place < rows * columns then
-        grid[1] = ui.box(kit.at({ key = "selected", w = cell, h = cell, radius = theme.radiusSmall, fill = theme.accent, animate = theme.quick },
+        grid[1] = ui.box(kit.at({ key = "selected", w = cell, h = cell, radius = theme.radiusSmall, fill = theme.accent,
+            animate = theme.quick },
             place % columns * cell, place // columns * cell))
     end
     for offset = 0, rows * columns - 1 do
@@ -167,7 +168,8 @@ function emoji.surface(ctx: any, g: any): any
             break
         end
         grid[#grid + 1] = ui.stack(kit.at({
-            key = "emoji-" .. offset, w = cell, h = cell, radius = theme.radiusSmall, hover = theme.hover, cursor = "pointer", help = item.name,
+            key = "emoji-" .. offset, w = cell, h = cell, radius = theme.radiusSmall, hover = theme.hover, cursor = "pointer",
+                help = item.name,
             onClick = function(next)
                 select(state(next), index)
                 emoji.pick(next)
@@ -177,7 +179,8 @@ function emoji.surface(ctx: any, g: any): any
     end
     items[2] = { { node = ui.stack(grid :: any), w = width, h = gridHeight }, 0, 50 }
     local current = s.found[s.index]
-    items[3] = { kit.label(ctx, if current then current.name else "Nothing found", { w = width, h = 26, align = "center", color = theme.textDim }), 0, 58 + gridHeight }
+    items[3] = { kit.label(ctx, if current then current.name else "Nothing found",
+        { w = width, h = 26, align = "center", color = theme.textDim }), 0, 58 + gridHeight }
     local part = kit.canvas({ w = width, h = 84 + gridHeight }, items)
     local w, h = part.w + 2 * theme.padding, part.h + 2 * theme.padding
     local x, y = g.inner.x + g.inner.w - w, (g.size.h - h) / 2

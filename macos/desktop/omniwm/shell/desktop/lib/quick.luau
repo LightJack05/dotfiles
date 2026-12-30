@@ -1,8 +1,9 @@
 --!strict
 -- The quick settings, for the notification panel and Mission Control
 local kit = require("./kit")
-local pip = require("./pip")
+local pip = require("./pip/pip")
 local network = require("./network")
+local saved = require("./saved")
 local theme = require("./theme")
 
 local quick = {}
@@ -63,7 +64,8 @@ function quick.tiles(ctx: any, width: number, options: { compact: boolean?, play
     end
     local awake = data.awake
     if awake then
-        tiles[#tiles + 1] = { key = "awake", icon = 0xf0176, title = "Stay awake", subtitle = if awake.on then "On" else "Off", active = awake.on,
+        tiles[#tiles + 1] = { key = "awake", icon = 0xf0176, title = "Stay awake", subtitle = if awake.on then "On" else "Off",
+            active = awake.on,
             tint = theme.orange, onClick = if awake.on then "session awake off" else "session awake on" }
     end
     tiles[#tiles + 1] = { key = "wallpaper", icon = 0xf0e09, title = "Next wallpaper", subtitle = "From ~/Wallpapers",
@@ -71,10 +73,7 @@ function quick.tiles(ctx: any, width: number, options: { compact: boolean?, play
     if options.playful then
         local playful, on = ctx.state.playful, ctx.state.pip
         tiles[#tiles + 1] = { key = "jelly", icon = 0xf0674, title = "Jelly", subtitle = if playful then "Things wobble" else "Off",
-            active = playful, tint = theme.pink, onClick = function(next)
-                next.state.playful = not next.state.playful
-                omniwm.store.set("playful", next.state.playful)
-            end }
+            active = playful, tint = theme.pink, onClick = function(next) saved.toggle(next, "playful") end }
         tiles[#tiles + 1] = { key = "pip", icon = 0xf02a0, title = "Pip", subtitle = if on then "Drops by" else "Asleep",
             active = on, tint = theme.yellow, onClick = pip.toggle }
     end

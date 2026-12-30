@@ -27,8 +27,10 @@ return require("./skin")({
             key = "result", w = width, h = 64, pad = 20, radius = theme.radiusSmall, hover = if result then theme.hover else nil,
             cursor = if result then "pointer" else nil,
             onClick = if result then function() omniwm.clipboard.copy(result) end else nil,
-            ui.text({ text = result or "…", font = theme.font, size = 26, weight = "semibold", color = theme.text, grow = 1, maxWidth = width - 160 }),
-            ui.text({ text = if result then "Click to copy" else "", font = theme.font, size = 11, weight = "semibold", color = theme.textDim }),
+            ui.text({ text = result or "…", font = theme.font, size = 26, weight = "semibold", color = theme.text, grow = 1,
+                maxWidth = width - 160 }),
+            ui.text({ text = if result then "Click to copy" else "", font = theme.font, size = 11, weight = "semibold",
+                color = theme.textDim }),
         })
     end,
 })

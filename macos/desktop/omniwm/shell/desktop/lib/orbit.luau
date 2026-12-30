@@ -46,6 +46,11 @@ function orbit.start(ctx: any)
     tick()
 end
 
+-- A circle as a path, from its left end
+local function circle(x: number, y: number, r: number): string
+    return string.format("M %.1f %.1f a %.1f %.1f 0 1 0 %.1f 0 a %.1f %.1f 0 1 0 %.1f 0", x, y, r, r, 2 * r, r, r, -2 * r)
+end
+
 -- Scattered, but always the same
 local sky: { string } = {}
 local function stars(w: number, h: number): { string }
@@ -57,7 +62,7 @@ local function stars(w: number, h: number): { string }
         for index = group, 79, 5 do
             local a, b = math.sin(index * 127.1) * 43758.5453 % 1, math.sin(index * 311.7) * 24634.6345 % 1
             local r = (1 + index % 3 * 0.6) / 2
-            d[#d + 1] = string.format("M %.1f %.1f a %.1f %.1f 0 1 0 %.1f 0 a %.1f %.1f 0 1 0 %.1f 0", 8 + a * (w - 16), 8 + b * (h - 16), r, r, 2 * r, r, r, -2 * r)
+            d[#d + 1] = circle(8 + a * (w - 16), 8 + b * (h - 16), r)
         end
         sky[group + 1] = table.concat(d, " ")
     end
@@ -97,7 +102,8 @@ function orbit.draw(ctx: any, w: number, h: number): kit.Part
             local r = reach(ring)
             d[ring + 1] = string.format("M %.1f %.1f A %.1f %.1f 0 0 %d %.1f %.1f", cx - r, cy, r, r * flat, sweep, cx + r, cy)
         end
-        tilted[#tilted + 1] = ui.path(kit.at({ key = name, w = w, h = h, border = theme.outline, borderWidth = 1.2, fill = 0, d = table.concat(d, " ") }, 0, 0))
+        tilted[#tilted + 1] = ui.path(kit.at({ key = name, w = w, h = h, border = theme.outline, borderWidth = 1.2, fill = 0,
+            d = table.concat(d, " ") }, 0, 0))
     end
     local function moons(near: boolean)
         for index = 1, #cores do
@@ -111,8 +117,10 @@ function orbit.draw(ctx: any, w: number, h: number): kit.Part
             local glow = size * (2 + speed)
             tilted[#tilted + 1] = ui.stack(kit.at({
                 key = "moon-" .. index, w = 40, h = 40, opacity = 0.72 + 0.28 * close, animate = glide,
-                ui.box({ key = "glow", w = glow, h = glow, radius = glow / 2, fill = theme.alpha(theme.heat(speed), 0.12 + 0.2 * speed), animate = glide }),
-                ui.box({ key = "moon", w = size, h = size, radius = size / 2, fill = theme.lighter(theme.heat(speed), 1.15), animate = glide }),
+                ui.box({ key = "glow", w = glow, h = glow, radius = glow / 2, fill = theme.alpha(theme.heat(speed), 0.12 + 0.2 * speed),
+                    animate = glide }),
+                ui.box({ key = "moon", w = size, h = size, radius = size / 2, fill = theme.lighter(theme.heat(speed), 1.15),
+                    animate = glide }),
             }, cx + r * math.cos(phase) - 20, cy + r * flat * close - 20))
         end
     end
@@ -120,15 +128,17 @@ function orbit.draw(ctx: any, w: number, h: number): kit.Part
     local color = theme.heat(load)
     halves("far", 1)
     moons(false)
-    tilted[#tilted + 1] = ui.box(kit.at({ key = "halo", w = 2 * planet + 34, h = 2 * planet + 34, radius = planet + 17, fill = theme.alpha(color, 0.14), animate = 0.5 },
+    tilted[#tilted + 1] = ui.box(kit.at({ key = "halo", w = 2 * planet + 34, h = 2 * planet + 34, radius = planet + 17,
+        fill = theme.alpha(color, 0.14), animate = 0.5 },
         cx - planet - 17, cy - planet - 17))
     -- Lit from the upper left. OmniWM has no gradients, so these are discs.
     local globe: { [any]: any } = kit.at({ key = "planet", w = 2 * planet, h = 2 * planet }, cx - planet, cy - planet)
-    globe[1] = ui.path(kit.at({ w = 2 * planet, h = 2 * planet, mask = true, fill = "#ffffff", d = `M 0 {planet} a {planet} {planet} 0 1 0 {2 * planet} 0 a {planet} {planet} 0 1 0 {-2 * planet} 0` }, 0, 0))
+    globe[1] = ui.path(kit.at({ w = 2 * planet, h = 2 * planet, mask = true, fill = "#ffffff", d = circle(0, planet, planet) }, 0, 0))
     local colors = shade(color)
     for index = discs, 1, -1 do
         local r = index / discs * planet * 1.5
-        globe[#globe + 1] = ui.box(kit.at({ key = "disc" .. index, w = 2 * r, h = 2 * r, radius = r, fill = colors[index], animate = 0.5 }, planet - 22 - r, planet - 26 - r))
+        globe[#globe + 1] = ui.box(kit.at({ key = "disc" .. index, w = 2 * r, h = 2 * r, radius = r, fill = colors[index],
+            animate = 0.5 }, planet - 22 - r, planet - 26 - r))
     end
     tilted[#tilted + 1] = ui.stack(globe :: any)
     halves("near", 0)
@@ -136,7 +146,8 @@ function orbit.draw(ctx: any, w: number, h: number): kit.Part
 
     local items: { [any]: any } = { key = "orbit", w = w, h = h }
     for index, d in stars(w, h) do
-        items[index] = ui.path(kit.at({ key = "stars" .. index, w = w, h = h, fill = theme.alpha(theme.text, 0.05 + index * 0.07), d = d }, 0, 0))
+        items[index] = ui.path(kit.at({ key = "stars" .. index, w = w, h = h, fill = theme.alpha(theme.text, 0.05 + index * 0.07),
+            d = d }, 0, 0))
     end
     items[#items + 1] = ui.stack(tilted :: any)
     items[#items + 1] = kit.column(120, 0, {

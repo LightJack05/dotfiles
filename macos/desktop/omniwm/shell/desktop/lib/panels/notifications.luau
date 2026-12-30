@@ -25,7 +25,8 @@ local function card(ctx: any, width: number, item: any, names: { [string]: strin
     local room = width - 72
     local parts = { kit.canvas({ w = room, h = 16 }, {
         { kit.label(ctx, names[item.bundle] or item.bundle, { w = room - 100, h = 16, size = 11, color = theme.textDim }), 0, 0 },
-        { kit.label(ctx, if item.date then age(ctx, item.date) else "", { w = 70, h = 16, size = 11, align = "trailing", color = theme.textDim }), room - 96, 0 },
+        { kit.label(ctx, if item.date then age(ctx, item.date) else "", { w = 70, h = 16, size = 11, align = "trailing",
+            color = theme.textDim }), room - 96, 0 },
         { kit.iconButton({ code = 0xf0156, size = 22, icon = 13, help = "Dismiss",
             onClick = `notifications dismiss {item.bundle} {item.id}` }), room - 20, -3 },
     }) }
@@ -93,7 +94,8 @@ return function(ctx: any, g: any): any
     end
     return {
         key = "notifications", edge = "right", spring = theme.softBounce,
-        pip = { edge = "bottom", x = g.inner.x + g.inner.w - boxWidth / 2, y = g.inner.y + height, before = 200, after = 199, topic = "mail",
+        pip = { edge = "bottom", x = g.inner.x + g.inner.w - boxWidth / 2, y = g.inner.y + height, before = 200, after = 199,
+            topic = "mail",
             exit = { opacity = 0, dx = boxWidth, animate = theme.leave } },
         rect = { x = g.inner.x + g.inner.w - boxWidth, y = g.inner.y, w = boxWidth, h = height },
         part = kit.canvas({ w = boxWidth, h = height }, {

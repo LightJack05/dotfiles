@@ -37,7 +37,8 @@ return function(ctx: any): kit.Part
                 onClick = (if device.connected then "bluetooth disconnect " else "bluetooth connect ") .. device.id,
             })
         end
-        parts[#parts + 1] = kit.entry(ctx, width, { key = "pair", icon = 0xf0415, title = "Pair a new device", onClick = "bluetooth settings" })
+        parts[#parts + 1] = kit.entry(ctx, width, { key = "pair", icon = 0xf0415, title = "Pair a new device",
+            onClick = "bluetooth settings" })
     end
     return kit.column(width, 6, parts)
 end

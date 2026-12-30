@@ -42,7 +42,8 @@ return function(ctx: any): kit.Part
         { kit.iconButton({ code = 0xf0142, onClick = turn(1) }), width - 28, 0 },
     }
     for column, name in { "Mo", "Tu", "We", "Th", "Fr", "Sa", "Su" } do
-        items[#items + 1] = { kit.label(ctx, name, { w = cell, h = 24, size = 11, align = "center", color = theme.textDim }), column * cell, 36 }
+        items[#items + 1] = { kit.label(ctx, name, { w = cell, h = 24, size = 11, align = "center", color = theme.textDim }),
+            column * cell, 36 }
     end
     -- Six weeks, each led by its week number
     for week = 0, 5 do
@@ -55,7 +56,8 @@ return function(ctx: any): kit.Part
             local isToday = number == today
             local inside = tonumber(os.date("!%m", number * day)) == month
             if isToday then
-                items[#items + 1] = { { node = ui.box({ w = cell, h = 28, radius = theme.radiusSmall, fill = theme.accent }), w = cell, h = 28 }, column * cell, y }
+                items[#items + 1] = { { node = ui.box({ w = cell, h = 28, radius = theme.radiusSmall, fill = theme.accent }), w = cell,
+                    h = 28 }, column * cell, y }
             end
             items[#items + 1] = { kit.label(ctx, tostring(tonumber(os.date("!%d", number * day))), {
                 w = cell, h = 28, align = "center", opacity = if inside then 1 else 0.35,
