@@ -56,17 +56,50 @@ local theme = {
 -- From blue to red. The way through purple and pink avoids a grey middle.
 local heatColors = { theme.accent, theme.purple, theme.pink, theme.orange, theme.red }
 
+local function channels(color: string): { number }
+    local list = { 0, 0, 0, 255 }
+    for index = 1, (#color - 1) // 2 do
+        list[index] = tonumber(string.sub(color, 2 * index, 2 * index + 1), 16) or 0
+    end
+    return list
+end
+
+local function hex(list: { number }): string
+    local color = "#"
+    for index = 1, if list[4] < 255 then 4 else 3 do
+        color ..= string.format("%02x", math.clamp(math.round(list[index]), 0, 255))
+    end
+    return color
+end
+
+-- A color on the way from one to another
+function theme.mix(from: string, to: string, t: number): string
+    local a, b = channels(from), channels(to)
+    for index = 1, 4 do
+        a[index] += (b[index] - a[index]) * t
+    end
+    return hex(a)
+end
+
+-- Like Qt.lighter: what is too bright already gets paler. Darker below 1.
+function theme.lighter(color: string, factor: number): string
+    local list = channels(color)
+    local value = math.max(list[1], list[2], list[3], 1)
+    local saturation = 1 - math.min(list[1], list[2], list[3]) / value
+    local bright = value * factor
+    local paler = math.max(0, saturation - math.max(0, bright / 255 - 1))
+    for index = 1, 3 do
+        local share = if saturation > 0 then (1 - list[index] / value) / saturation else 0
+        list[index] = math.min(255, bright) * (1 - paler * share)
+    end
+    return hex(list)
+end
+
 -- Color for a load from 0 to 1
 function theme.heat(load: number): string
     local place = math.clamp(load, 0, 0.9999) * (#heatColors - 1)
     local index = math.floor(place)
-    local from, to, t = heatColors[index + 1], heatColors[index + 2], place - index
-    local mixed = "#"
-    for at = 2, 6, 2 do
-        local a, b = tonumber(string.sub(from, at, at + 1), 16) or 0, tonumber(string.sub(to, at, at + 1), 16) or 0
-        mixed ..= string.format("%02x", math.round(a + (b - a) * t))
-    end
-    return mixed
+    return theme.mix(heatColors[index + 1], heatColors[index + 2], place - index)
 end
 
 -- A color with another opacity, from 0 to 1

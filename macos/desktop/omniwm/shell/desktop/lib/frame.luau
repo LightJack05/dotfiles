@@ -93,7 +93,7 @@ local function shape(g: Geometry, s: Surface)
     } :: any)
 end
 
-function frame.glass(g: Geometry, surfaces: { Surface })
+function frame.glass(g: Geometry, surfaces: { Surface }, extra: any?)
     local inner = g.inner
     -- OmniWM draws rounded inner corners only when the outside of the frame is
     -- well beyond the screen.
@@ -109,6 +109,7 @@ function frame.glass(g: Geometry, surfaces: { Surface })
     for _, surface in surfaces do
         body[#body + 1] = shape(g, surface)
     end
+    body[#body + 1] = extra
     return ui.glass(body :: any)
 end
 

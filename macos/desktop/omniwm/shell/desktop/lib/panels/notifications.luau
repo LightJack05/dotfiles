@@ -60,7 +60,7 @@ return function(ctx: any, g: any): any
         kit.iconButton({ code = 0xf05e9, help = "Dismiss all", onClick = "notifications dismiss-all" }),
     } else nil)
     local listTop = top + header.h + 8
-    local listHeight = height - listTop - theme.padding
+    local listHeight = height - listTop - (if ctx.state.pip then 72 else theme.padding)
 
     local list: kit.Part
     if feed and feed.state == "accessDenied" then
@@ -93,6 +93,8 @@ return function(ctx: any, g: any): any
     end
     return {
         key = "notifications", edge = "right", spring = theme.softBounce,
+        pip = { edge = "bottom", x = g.inner.x + g.inner.w - boxWidth / 2, y = g.inner.y + height, before = 200, after = 199, topic = "mail",
+            exit = { opacity = 0, dx = boxWidth, animate = theme.leave } },
         rect = { x = g.inner.x + g.inner.w - boxWidth, y = g.inner.y, w = boxWidth, h = height },
         part = kit.canvas({ w = boxWidth, h = height }, {
             { tiles, theme.padding, theme.padding }, { header, theme.padding, top }, { list, theme.padding, listTop },

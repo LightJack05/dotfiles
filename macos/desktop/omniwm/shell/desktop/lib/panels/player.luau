@@ -38,9 +38,12 @@ return function(ctx: any, g: any): any
         kit.canvas({ w = width, h = 16 }, { { kit.label(ctx, passed, dim), 0, 0 }, { ends, width - ends.w, 0 } }),
         kit.canvas({ w = width, h = 44 }, controls),
     })
+    local x, y = (g.size.w - boxWidth) / 2, g.size.h - theme.border - boxHeight
     return {
         key = "player", edge = "bottom", spring = theme.softBounce,
-        rect = { x = (g.size.w - boxWidth) / 2, y = g.size.h - theme.border - boxHeight, w = boxWidth, h = boxHeight },
+        pip = { edge = "bottom", x = x + boxWidth - 96, y = y, before = 200, after = 200, topic = "music",
+            exit = { opacity = 0, dy = boxHeight, animate = theme.leave } },
+        rect = { x = x, y = y, w = boxWidth, h = boxHeight },
         part = kit.canvas({ w = boxWidth, h = boxHeight }, {
             -- Needs the permission for System Audio Recording.
             { { node = ui.shader({ source = "spectrum.metal", audio = true, w = boxWidth - 2 * theme.radius, h = boxHeight - 20, opacity = 0.28, decorative = true }),

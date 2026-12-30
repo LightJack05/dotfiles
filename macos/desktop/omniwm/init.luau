@@ -66,6 +66,7 @@ local function panel(name: string, enter: ConfigAction, before: ((ConfigContext)
             return
         end
         omniwm.dispatch("shell", "set", "display", currentDisplay(ctx))
+        tell(ctx, "panel", name)
         if before then
             before(ctx)
         end

@@ -1,6 +1,7 @@
 --!strict
 -- The quick settings, for the notification panel and Mission Control
 local kit = require("./kit")
+local pip = require("./pip")
 local network = require("./network")
 local theme = require("./theme")
 
@@ -68,17 +69,14 @@ function quick.tiles(ctx: any, width: number, options: { compact: boolean?, play
     tiles[#tiles + 1] = { key = "wallpaper", icon = 0xf0e09, title = "Next wallpaper", subtitle = "From ~/Wallpapers",
         onClick = function() omniwm.invokeFlexCommand("Next wallpaper") end }
     if options.playful then
-        local playful, pip = ctx.state.playful, ctx.state.pip
+        local playful, on = ctx.state.playful, ctx.state.pip
         tiles[#tiles + 1] = { key = "jelly", icon = 0xf0674, title = "Jelly", subtitle = if playful then "Things wobble" else "Off",
             active = playful, tint = theme.pink, onClick = function(next)
                 next.state.playful = not next.state.playful
                 omniwm.store.set("playful", next.state.playful)
             end }
-        tiles[#tiles + 1] = { key = "pip", icon = 0xf02a0, title = "Pip", subtitle = if pip then "Drops by" else "Asleep",
-            active = pip, tint = theme.yellow, onClick = function(next)
-                next.state.pip = not next.state.pip
-                omniwm.store.set("pip", next.state.pip)
-            end }
+        tiles[#tiles + 1] = { key = "pip", icon = 0xf02a0, title = "Pip", subtitle = if on then "Drops by" else "Asleep",
+            active = on, tint = theme.yellow, onClick = pip.toggle }
     end
 
     local items = {}

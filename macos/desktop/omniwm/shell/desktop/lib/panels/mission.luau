@@ -5,6 +5,7 @@
 local audio = require("../audio")
 local kit = require("../kit")
 local quick = require("../quick")
+local orbit = require("../orbit")
 local theme = require("../theme")
 
 local boxWidth, boxHeight = 1200, 752
@@ -85,42 +86,10 @@ local function memory(ctx: any): kit.Part
     return pod(ctx, 300, 212, 2, "Memory", `{size(ctx, used)} of {size(ctx, total)}`, items)
 end
 
--- The planet is the processor, and its moons are the cores.
 local function space(ctx: any): kit.Part
     local w, h = 502, 438
     local data = ctx.data
-    local load = (data.cpu or 0) / 100
-    local cx, cy = w / 2, (h - 62) / 2
-    local items: Items = {}
-    local function ring(key: string, radius: number, seconds: number, from: number, to: number)
-        local cores = if data.cpuDetail then data.cpuDetail.cores else {}
-        local side = 2 * radius + 16
-        local stack: { [any]: any } = { key = key, w = side, h = side, loop = { rotate = { 0, if seconds > 0 then 360 else -360, math.abs(seconds) } } }
-        stack[1] = ui.box({ w = 2 * radius, h = 2 * radius, radius = radius, border = theme.outline, borderWidth = 1 })
-        local count = math.max(0, math.min(to, #cores) - from + 1)
-        for index = from, math.min(to, #cores) do
-            local angle = 2 * math.pi * (index - from) / count
-            local busy = cores[index] / 100
-            local dot = 8 + 8 * busy
-            stack[#stack + 1] = ui.box({ key = "core-" .. index, dx = radius * math.cos(angle), dy = radius * math.sin(angle), w = dot, h = dot,
-                radius = dot / 2, fill = theme.heat(busy), animate = 0.5 })
-        end
-        items[#items + 1] = { { node = ui.stack(stack :: any), w = side, h = side }, cx - side / 2, cy - side / 2 }
-    end
-    ring("inner", 112, 40, 1, 6)
-    ring("outer", 156, -64, 7, 24)
-    items[#items + 1] = { {
-        node = ui.stack({
-            key = "planet", w = 140, h = 140, radius = 70, fill = theme.heat(load), animate = 0.5,
-            shadow = theme.alpha(theme.heat(load), 0.6), shadowRadius = 30,
-            ui.box({ dx = -16, dy = -18, w = 92, h = 92, radius = 46, fill = "#ffffff1a" }),
-            kit.column(140, 0, {
-                kit.label(ctx, `{math.round(100 * load)}%`, { w = 140, size = 34, weight = "bold", align = "center", color = theme.accentText }),
-                kit.label(ctx, "Processor", { w = 140, size = 11, align = "center", color = theme.accentText }),
-            }).node,
-        }),
-        w = 140, h = 140,
-    }, cx - 70, cy - 70 }
+    local items: Items = { { orbit.draw(ctx, w, h - 62), 0, 0 } }
 
     local vitals = {}
     local function vital(name: string, value: string?, hot: boolean?)
@@ -238,7 +207,12 @@ local function header(ctx: any): Items
         issues[#issues + 1] = "Overloaded"
     end
     local color = if #issues == 0 then theme.green else theme.yellow
-    local name = kit.label(ctx, "MISSION CONTROL", { size = 18, weight = "bold", h = 40 })
+    -- Spread out by hand, as OmniWM has no letter spacing
+    local letters = {}
+    for letter in string.gmatch("MISSION CONTROL", ".") do
+        letters[#letters + 1] = if letter == " " then kit.space(5, 40) else kit.label(ctx, letter, { size = 18, weight = "bold", h = 40 })
+    end
+    local name = kit.row(3, letters, 40)
     local status = kit.label(ctx, if #issues == 0 then "All systems nominal" else table.concat(issues, "  ·  "), { size = 12, h = 26, color = color })
     local uptime = if system then math.floor(system.uptime) else 0
     local days = uptime // 86400
@@ -266,12 +240,14 @@ return function(ctx: any, g: any): any
     } do
         items[#items + 1] = item
     end
-    -- Smaller on small screens
-    local shrink = math.min(1, (g.size.w - 40) / boxWidth, (g.inner.h - 30) / boxHeight)
+    -- Smaller on small screens. Pip hangs below.
+    local shrink = math.min(1, (g.size.w - 40) / boxWidth, (g.inner.h - (if ctx.state.pip then 72 else 30)) / boxHeight)
     local w, h = boxWidth * shrink, boxHeight * shrink
     local whole = kit.canvas({ w = boxWidth, h = boxHeight, scale = shrink }, items)
     return {
         key = "mission", edge = "top", spring = theme.softBounce,
+        pip = { edge = "top", x = (g.size.w - w) / 2 + 0.2 * w, y = g.bar + h, before = 200, after = 200, topic = "mission",
+            mirror = if (ctx.data.cpu or 0) > 85 then "dizzy" else nil, exit = { opacity = 0, dy = -h, animate = theme.leave } },
         rect = { x = (g.size.w - w) / 2, y = g.bar, w = w, h = h },
         part = { node = ui.stack({ w = w, h = h, whole.node }), w = w, h = h },
     }

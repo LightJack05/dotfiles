@@ -103,6 +103,27 @@ function emoji.pick(ctx: any)
     omniwm.run("exit-keyboard-mode")
 end
 
+-- For Pip, who makes the face of the selected one
+local moods = {
+    { "dizzy", { "dizzy", "sick", "vomit", "nause", "dead", "skull", "knocked", "woozy", "spiral", "poison" } },
+    { "sleepy", { "sleep", "tired", "zzz", "yawn", "snor", "night" } },
+    { "surprised", { "surpris", "shock", "scream", "fear", "astonish", "gasp", "explod", "flushed", "ghost", "scared" } },
+    { "love", { "heart", "love", "kiss", "hug", "adore", "romance", "valentine", "blush" } },
+    { "happy", { "smil", "grin", "joy", "laugh", "happy", "party", "celebrat", "haha", "tada", "cool", "thumbs up", "star" } },
+}
+
+local function face(item: Emoji): string?
+    local text = string.lower(item.name .. " " .. item.words)
+    for _, entry in moods do
+        for _, word in entry[2] :: { string } do
+            if string.find(text, word, 1, true) then
+                return entry[1] :: string
+            end
+        end
+    end
+    return nil
+end
+
 function emoji.surface(ctx: any, g: any): any
     local s = ctx.state.emoji or { query = "", index = 1, top = 0, found = {} }
     local width, gridHeight = columns * cell, rows * cell
@@ -159,9 +180,17 @@ function emoji.surface(ctx: any, g: any): any
     items[3] = { kit.label(ctx, if current then current.name else "Nothing found", { w = width, h = 26, align = "center", color = theme.textDim }), 0, 58 + gridHeight }
     local part = kit.canvas({ w = width, h = 84 + gridHeight }, items)
     local w, h = part.w + 2 * theme.padding, part.h + 2 * theme.padding
+    local x, y = g.inner.x + g.inner.w - w, (g.size.h - h) / 2
+    if ctx.state.pip then
+        -- Room for Pip on top, also on small screens
+        y = math.max(y, math.min(g.bar + 66, g.inner.y + g.inner.h - h - theme.radius))
+    end
     return {
         key = "emoji", edge = "right", part = part, spring = theme.softBounce,
-        rect = { x = g.inner.x + g.inner.w - w, y = (g.size.h - h) / 2, w = w, h = h },
+        rect = { x = x, y = y, w = w, h = h },
+        pip = { edge = "bottom", x = x + w - 84, y = y, before = 300, after = 84, topic = "emoji",
+            mirror = if #s.found == 0 and s.query ~= "" then "dizzy" else if current then face(current) else nil,
+            exit = { opacity = 0, dx = w, animate = theme.leave } },
     }
 end
 

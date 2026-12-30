@@ -6,6 +6,7 @@
 local bar = require("../lib/bar/bar")
 local emoji = require("../lib/panels/emoji")
 local frame = require("../lib/frame")
+local orbit = require("../lib/orbit")
 local osd = require("../lib/osd")
 local pip = require("../lib/pip")
 local popouts = require("../lib/popout-state")
@@ -64,8 +65,10 @@ function render(ctx: any)
     end
     local vars = ctx.data.vars
     local panel = if vars.display == g.display then panels[vars.mode or ""] else nil
+    local place: pip.Place? = nil
     if panel then
         local surface = panel(ctx, g)
+        place = surface.pip
         surface.onOutside = function()
             omniwm.run("exit-keyboard-mode")
         end
@@ -76,12 +79,13 @@ function render(ctx: any)
     if message then
         surfaces[#surfaces + 1] = message
     end
-    local tree: { [any]: any } = { w = g.size.w, h = g.size.h, frame.glass(g, surfaces), strip }
-    for _, element in pip.draw(ctx, g) do
-        tree[#tree + 1] = element
-    end
+    local guest = pip.place(ctx, g, if panel then vars.mode else nil, place)
+    local tree: { [any]: any } = { w = g.size.w, h = g.size.h, frame.glass(g, surfaces, if guest then pip.foot(ctx, guest) else nil), strip }
     for _, surface in surfaces do
         tree[#tree + 1] = frame.content(surface)
+    end
+    if guest then
+        tree[#tree + 1] = pip.draw(ctx, g, guest)
     end
     return ui.stack(tree :: any)
 end
@@ -118,7 +122,12 @@ function trigger(ctx: any, event: any)
         emoji.move(ctx, tonumber(dx) or 0, tonumber(dy) or 0)
     elseif event.name == "session" and (value == "lock" or value == "logout") then
         omniwm.run("session " .. value)
+    elseif event.name == "panel" then
+        pip.host(ctx, value)
+        if value == "mission-control" then
+            orbit.start(ctx)
+        end
     elseif event.name == "pip" then
-        pip.visit(ctx)
+        pip.visit(ctx, value)
     end
 end
