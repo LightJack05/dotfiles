@@ -6,6 +6,7 @@
 local bar = require("../lib/bar/bar")
 local emoji = require("../lib/panels/emoji")
 local frame = require("../lib/frame")
+local life = require("../lib/life")
 local orbit = require("../lib/orbit")
 local osd = require("../lib/osd")
 local pip = require("../lib/pip")
@@ -81,6 +82,13 @@ function render(ctx: any)
     end
     local guest = pip.place(ctx, g, if panel then vars.mode else nil, place)
     local tree: { [any]: any } = { w = g.size.w, h = g.size.h, frame.glass(g, surfaces, if guest then pip.foot(ctx, guest) else nil), strip }
+    local lights = life.draw(ctx, g)
+    if lights then
+        tree[#tree + 1] = lights
+    end
+    for _, door in if panel then {} else pip.doors(ctx, g) do
+        tree[#tree + 1] = door
+    end
     for _, surface in surfaces do
         tree[#tree + 1] = frame.content(surface)
     end
@@ -99,6 +107,7 @@ local function start(ctx: any)
         state[name] = if saved ~= nil then saved else settings[name] ~= false
     end
     pip.wait(ctx)
+    life.start(ctx)
 end
 
 -- Values are "<display> <what>", as every screen gets the event.

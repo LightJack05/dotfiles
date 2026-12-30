@@ -34,7 +34,7 @@ The files are links into the Nix store. OmniWM's settings window can't change th
 - The launcher and the clipboard history are OmniWM's, in the colors of the shell. `= 2 * 21` calculates, but without the units of qalc.
 - The emoji picker copies, it can't type.
 - Mission Control has no details, services, containers or machines.
-- Pip visits the borders and the panels like on Linux, but OmniWM doesn't tell where the pointer is: it looks around by itself, and scrolling over it strokes it. A right-click always gives it a cookie; hide and seek, tips and knocking are missing.
+- Pip visits the borders and the panels like on Linux, but OmniWM doesn't tell where the pointer is: it looks around by itself, and scrolling over it strokes it. It gives no tips. Knock on the left, right or lower edge of the screen. At the lower one the Dock comes along, and the upper one belongs to the menu bar.
 - The moons in Mission Control move from place to place four times a second, with OmniWM filling in the way, instead of with every frame.
-- The wave in the border, the lights and the shooting stars are missing.
+- The music wave and the shooting stars are missing. The lights run at the start and when the power supply comes or goes, not for notifications.
 - Firefox keeps its own look.

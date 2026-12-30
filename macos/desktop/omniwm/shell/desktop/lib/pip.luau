@@ -1,8 +1,9 @@
 --!strict
 -- Pip lives in the frame and peeks out of any side of it, and visits the panels
 -- while they are open, like life/Pip*.qml. Click it, scroll over it to stroke
--- it, or right-click for a cookie. OmniWM moves everything: the script only runs
--- for a blink, a letter or a new mood, and not at all while Pip is away.
+-- it, or right-click for a cookie or a round of hide and seek. Two knocks on the
+-- edge of the screen call it. OmniWM moves everything: the script only runs for a
+-- blink, a letter or a new mood, and not at all while Pip is away.
 
 local kit = require("./kit")
 local lines = require("./pip-lines")
@@ -26,7 +27,7 @@ local tints = { love = "#f0a3d6", sleepy = "#9d95e8", dizzy = "#a6d6a0" }
 -- Pip upright: the stage, the edge in it, and how far Pip stands out
 local stageWidth, stageHeight, sill, depth = 150, 112, 100, 50
 local turns: { [string]: number } = { bottom = 0, top = 180, left = 90, right = -90 }
-local rounds = { "bottom", "left", "right", "top" }
+local sides = { "bottom", "left", "right", "top" }
 local appear = { response = 0.3, bounce = 0.42 }
 local rubber = { response = 0.34, bounce = 0.72 }
 local look = 0.16
@@ -80,11 +81,16 @@ local function rain(ctx: any, up: any, code: number, tint: string, count: number
     after(ctx, up, "rain", 0.9, function(now) now.rain = nil end)
 end
 
-local function hide(ctx: any, up: any)
-    up.leaving, up.line = true, nil
-    after(ctx, up, "gone", 0.24, function()
+-- What to do after hiding goes last.
+local function hide(ctx: any, up: any, run: (() -> ())?)
+    up.leaving, up.line, up.run = true, nil, run
+    after(ctx, up, "gone", 0.24, function(now)
         ctx.state.pipUp = nil
-        pip.wait(ctx)
+        if now.run then
+            (now.run :: () -> ())()
+        else
+            pip.wait(ctx)
+        end
     end)
 end
 
@@ -92,7 +98,7 @@ end
 -- stops talking.
 local function stay(ctx: any, up: any, seconds: number)
     after(ctx, up, "stay", seconds, function(now)
-        if now.hover then
+        if now.hover or now.reading then
             stay(ctx, now, 2)
         elseif now.host then
             now.line = nil
@@ -113,11 +119,15 @@ local function typing(ctx: any, up: any)
     end)
 end
 
-local function say(ctx: any, up: any, text: string)
+-- With buttons for what it offers: { label, run }
+local function say(ctx: any, up: any, text: string, offers: { { any } }?)
+    up.offers, up.reading = offers, false
     up.line, up.letters, up.length, up.gape = text, 0, utf8.len(text) or #text, true
     up.said = (up.said or 0) + 1
     typing(ctx, up)
-    stay(ctx, up, 3 + 0.055 * #text)
+    if not ctx.state.game then
+        stay(ctx, up, 3 + 0.055 * #text + (if offers then 6 else 0))
+    end
 end
 
 -- Blinks, looks around, and dances or snores along.
@@ -168,8 +178,9 @@ function pip.wait(ctx: any)
     end)
 end
 
--- Looks over the border: first only the ears and eyes, then all of it.
-function pip.visit(ctx: any, side: string?)
+-- Looks over the border: first only the ears and eyes, then all of it. When
+-- somebody waits, it comes at once, and does what it came for.
+function pip.visit(ctx: any, side: string?, at: number?, run: ((any) -> ())?)
     local before = ctx.state.pipUp
     if before then
         if not before.leaving then
@@ -178,8 +189,8 @@ function pip.visit(ctx: any, side: string?)
         return
     end
     local edge = side
-    while not edge or not table.find(rounds, edge) or (not side and edge == ctx.state.pipEdge) do
-        edge = rounds[math.random(#rounds)]
+    while not edge or not table.find(sides, edge) or (not side and edge == ctx.state.pipEdge) do
+        edge = sides[math.random(#sides)]
         side = nil
     end
     ctx.state.pipEdge = edge
@@ -192,10 +203,16 @@ function pip.visit(ctx: any, side: string?)
     elseif edge == "top" then
         spot *= 0.7
     end
-    local up = { edge = edge, spot = spot, rise = 0.62 }
+    local up = { edge = edge, spot = spot, at = at, rise = if run then 1 else 0.62 }
     come(ctx, up)
-    after(ctx, up, "rise", 0.95, function(now) now.rise = 1 end)
-    stay(ctx, up, 7.2)
+    if run then
+        after(ctx, up, "rise", 0.3, run)
+    else
+        after(ctx, up, "rise", 0.95, function(now) now.rise = 1 end)
+    end
+    if not ctx.state.game then
+        stay(ctx, up, 7.2)
+    end
 end
 
 -- What Pip sees in a panel
@@ -233,7 +250,7 @@ end
 
 -- Visits a panel that opens. There is only one Pip, so it leaves the border.
 function pip.host(ctx: any, name: string, greeting: string?)
-    ctx.state.pipUp = nil
+    ctx.state.pipUp, ctx.state.game = nil, nil
     if not ctx.state.pip then
         return
     end
@@ -251,7 +268,7 @@ function pip.toggle(ctx: any)
     state.pip = not state.pip
     omniwm.store.set("pip", state.pip)
     if not state.pip then
-        state.pipUp = nil
+        state.pipUp, state.game = nil, nil
     elseif ctx.data.vars.mode == "notifications" then
         pip.host(ctx, "notifications", "Hello, world!")
     end
@@ -262,9 +279,146 @@ local function squeeze(ctx: any, up: any)
     after(ctx, up, "squash", 0.08, function(now) now.squash = false end)
 end
 
+-- Somebody knocked on an edge of the screen.
+function pip.knock(ctx: any, edge: string, at: number)
+    local state = ctx.state
+    local up = state.pipUp
+    if not state.pip or state.game or (up and up.host) then
+        return
+    end
+    if up and not up.leaving and up.edge == edge and math.abs((up.along or 0) - at) < 100 then
+        squeeze(ctx, up)
+        feel(ctx, up, "happy", 1.6)
+        say(ctx, up, pick("here"))
+        return
+    end
+    local function answer()
+        pip.visit(ctx, edge, at, function(now)
+            feel(ctx, now, "happy", 1.8)
+            say(ctx, now, pick("answers"))
+        end)
+    end
+    if not up then
+        answer()
+    elseif up.leaving then
+        up.run = answer
+    else
+        hide(ctx, up, answer)
+    end
+end
+
+-- The pointer bumped into an edge. Twice at the same place is a knock.
+local function bump(ctx: any, edge: string, at: number)
+    local state = ctx.state
+    local last = state.bump
+    if last and last.edge == edge and math.abs(last.at - at) < 120 then
+        state.bump = nil
+        pip.knock(ctx, edge, at)
+        return
+    end
+    local id = (state.bumps or 0) + 1
+    state.bumps, state.bump = id, { edge = edge, at = at, id = id }
+    omniwm.after(0.8, function()
+        if state.bump and state.bump.id == id then
+            state.bump = nil
+        end
+    end)
+end
+
+-- The borders, which hear bumps and double clicks. The one below the bar is left
+-- out, as macOS shows its menu bar there.
+function pip.doors(ctx: any, g: any): { any }
+    if not ctx.state.pip then
+        return {}
+    end
+    local w, h, thick = g.size.w, g.size.h, theme.border
+    local list = {}
+    for index, door in {
+        { "left", 0, g.bar, thick, h - g.bar }, { "right", w - thick, g.bar, thick, h - g.bar }, { "bottom", 0, h - thick, w, thick },
+    } :: { { any } } do
+        local edge, x, y = door[1], door[2], door[3]
+        local function place(event: any): number
+            return if edge == "bottom" then x + (event.x or 0) else y + (event.y or 0)
+        end
+        list[index] = ui.box(kit.at({
+            key = "door-" .. edge, w = door[4], h = door[5],
+            onHover = function(next, event)
+                if event.phase == "began" then
+                    bump(next, edge, place(event))
+                end
+            end,
+            onClick = function(next, event)
+                if event.clicks == 2 then
+                    pip.knock(next, edge, place(event))
+                end
+            end,
+        }, x, y))
+    end
+    return list
+end
+
+-- Hide and seek: it shows up somewhere for a moment, five times.
+local rounds = 5
+
+local function seek(ctx: any)
+    local game = ctx.state.game
+    if not game then
+        pip.wait(ctx)
+        return
+    end
+    game.round += 1
+    if game.round <= rounds then
+        pip.visit(ctx, nil, nil, function(now)
+            -- Too slow
+            after(ctx, now, "slow", 1.5, function(late) hide(ctx, late, function() seek(ctx) end) end)
+        end)
+        return
+    end
+    local score = game.caught
+    ctx.state.game = nil
+    pip.visit(ctx, nil, nil, function(now)
+        feel(ctx, now, if score == rounds then "love" else "happy", 3.5)
+        if score == rounds then
+            rain(ctx, now, 0xf02d1, theme.pink, 7)
+        else
+            rain(ctx, now, 0xf1056, theme.yellow, 7)
+        end
+        say(ctx, now, if score == rounds then `{score} of {rounds}! You're faster than my event loop.`
+            elseif score > 2 then `{score} of {rounds}. All tests passed. Well, most.`
+            else `{score} of {rounds}. I'd blame the latency.`)
+    end)
+end
+
+local function play(ctx: any, up: any)
+    ctx.state.game = { round = 0, caught = 0 }
+    up.busy = true
+    -- Forget about leaving.
+    up.timers.stay = (up.timers.stay or 0) + 1
+    feel(ctx, up, "happy", 2.5)
+    say(ctx, up, `Hide and seek! Catch me {rounds} times. Ready?`)
+    after(ctx, up, "begin", 2.6, function(now) hide(ctx, now, function() seek(ctx) end) end)
+end
+
+local function tagged(ctx: any, up: any)
+    if up.busy then
+        return
+    end
+    up.busy = true
+    up.timers.slow = (up.timers.slow or 0) + 1
+    ctx.state.game.caught += 1
+    squeeze(ctx, up)
+    feel(ctx, up, "happy", 0.9)
+    rain(ctx, up, 0xf02d1, theme.pink, 3)
+    after(ctx, up, "caught", 0.42, function(now) hide(ctx, now, function() seek(ctx) end) end)
+end
+
 local function poke(ctx: any)
     local up = ctx.state.pipUp
     if not up or up.leaving or up.cookie then
+        return
+    end
+    if ctx.state.game then
+        tagged(ctx, up)
         return
     end
     squeeze(ctx, up)
@@ -281,7 +435,7 @@ end
 
 local function stroke(ctx: any, event: any)
     local up = ctx.state.pipUp
-    if not up or up.leaving or up.cookie or up.mood == "love" then
+    if not up or up.leaving or up.cookie or ctx.state.game or up.mood == "love" then
         return
     end
     up.stroked = (up.stroked or 0) + math.abs(kit.steps(event))
@@ -317,6 +471,19 @@ local function feed(ctx: any)
         stay(ctx, up, 6)
         chew(ctx, up, 15)
     end
+end
+
+local function menu(ctx: any)
+    local up = ctx.state.pipUp
+    if not up or up.leaving or up.cookie or ctx.state.game then
+        return
+    elseif up.host then
+        feed(ctx)
+        return
+    end
+    say(ctx, up, "At your service. What will it be?", {
+        { "Cookie", feed }, { "Play", function(next) play(next, next.state.pipUp) end }, { "Shoo", function(next) hide(next, next.state.pipUp) end },
+    })
 end
 
 local function hover(ctx: any, event: any)
@@ -486,7 +653,30 @@ end
 
 local function bubble(ctx: any, g: any, up: any, place: Place): any
     local rows, width, height = wrap(ctx, up.line)
-    local w, h = width + 2 * theme.padding, #rows * height + 20
+    -- Buttons for what it offers
+    local buttons: kit.Part? = nil
+    if up.offers then
+        local parts = {}
+        for index, offer in up.offers do
+            local label = kit.label(ctx, offer[1], { size = 12, h = 26, color = if index == 1 then theme.accentText else theme.text })
+            parts[index] = kit.canvas({
+                key = "offer-" .. index, w = label.w + 20, h = 26, radius = theme.radiusSmall, cursor = "pointer",
+                fill = if index == 1 then theme.accent else theme.raised, hover = if index == 1 then theme.lighter(theme.accent, 1.15) else theme.hover,
+                hoverAnimate = theme.quick, pressScale = 0.92, pressAnimate = theme.bounce,
+                onClick = function(next)
+                    local now = next.state.pipUp
+                    if now and now.id == up.id and not now.leaving then
+                        now.line, now.offers, now.reading = nil, nil, false
+                        offer[2](next)
+                    end
+                end,
+            }, { { label, 10, 0 } })
+        end
+        buttons = kit.row(6, parts, 26)
+    end
+    local textHeight = #rows * height
+    local w = math.max(width, if buttons then buttons.w else 0) + 2 * theme.padding
+    local h = textHeight + 20 + (if buttons then 36 else 0)
     local edge = place.edge
     local upright = edge == "bottom" or edge == "top"
     local size = if upright then w else h
@@ -515,9 +705,18 @@ local function bubble(ctx: any, g: any, up: any, place: Place): any
         left -= length + 1
         texts[index] = ui.text(kit.at({ key = "row" .. index, text = shown, font = theme.font, size = theme.fontSize, weight = "medium", color = theme.text }, theme.padding, 10 + (index - 1) * height))
     end
+    if buttons then
+        texts[#texts + 1] = ui.stack(kit.at({ key = "offers", w = buttons.w, h = 26, buttons.node }, theme.padding, textHeight + 20))
+    end
     local anchor = { x = if edge == "left" then 0 elseif edge == "right" then 1 else 0.5, y = if edge == "top" then 0 elseif edge == "bottom" then 1 else 0.5 }
     return ui.stack(kit.at({
-        key = "bubble-" .. up.said, w = w, h = h, decorative = true,
+        key = "bubble-" .. up.said, w = w, h = h,
+        -- Doesn't leave while somebody is reading.
+        onHover = function(next, event)
+            if next.state.pipUp then
+                next.state.pipUp.reading = event.phase == "began"
+            end
+        end,
         appear = { opacity = 0, scale = 0.6, anchor = anchor, animate = theme.bounce },
         exit = { opacity = 0, scale = 0.8, anchor = anchor, animate = theme.leave },
         -- The tip pointing at Pip
@@ -538,7 +737,8 @@ function pip.place(ctx: any, g: any, panel: string?, there: Place?): Place?
         local edge: Edge = up.edge
         local upright = edge == "bottom" or edge == "top"
         -- Clear of the rounded corners
-        local spot = if upright then math.clamp(up.spot * w, 56, w - 56) else math.clamp(up.spot * h, g.bar + 56, h - 56)
+        local spot = if upright then math.clamp(up.at or up.spot * w, 56, w - 56) else math.clamp(up.at or up.spot * h, g.bar + 56, h - 56)
+        up.along = spot
         local spotted: Place = {
             edge = edge, before = if upright then spot else spot - g.bar, after = (if upright then w else h) - spot,
             x = if upright then spot elseif edge == "left" then g.inner.x else g.inner.x + g.inner.w,
@@ -610,7 +810,7 @@ function pip.draw(ctx: any, g: any, at: Place): any
     local wide, tall = if outX == 0 then 74 else 62, if outX == 0 then 62 else 74
     tree[#tree + 1] = ui.stack(kit.at({
         key = "touch", w = wide, h = tall, cursor = "pointer",
-        onClick = poke, onRightClick = feed, onHover = hover, onScroll = stroke,
+        onClick = poke, onRightClick = menu, onHover = hover, onScroll = stroke,
     }, at.x + outX * wide / 2 - wide / 2, at.y + outY * tall / 2 - tall / 2))
     return ui.stack(tree :: any)
 end
