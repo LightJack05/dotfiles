@@ -82,9 +82,11 @@ in
 
       # After grml is loaded, so grml_theme_add_token exists.
       (lib.mkAfter ''
+        source ${./prompt-colors.zsh}
+
         function nix_shell_prompt () {
           if [[ -n "$IN_NIX_SHELL" ]]; then
-            REPLY="[%F{cyan}NIX%f] "
+            REPLY="[%F{''${my_prompt_colors[nix-shell]:-cyan}}NIX%f] "
           else
             REPLY=""
           fi
