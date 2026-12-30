@@ -34,8 +34,9 @@ local frame = {}
 function frame.geometry(ctx: any): Geometry
     local island = ctx.data.island
     local notch = island.notch
-    -- The bar takes the place of the menu bar, so it is as high as the notch.
-    local bar = math.max(theme.barHeight, if notch then notch.h else 0)
+    -- Next to a notch, macOS keeps windows out of the whole strip, also without a
+    -- menu bar. The bar fills it. Has to match island.room in shell.luau.
+    local bar = math.max(theme.barHeight, island.menuBar, if notch then notch.h else 0)
     local w, h = island.size.w, island.size.h
     return {
         size = { w = w, h = h },

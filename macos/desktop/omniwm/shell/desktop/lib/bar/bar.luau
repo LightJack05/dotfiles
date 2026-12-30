@@ -50,7 +50,8 @@ local function digits(ctx: any, height: number, text: string): kit.Part
     return kit.row(0, parts, height)
 end
 
-local function modules(ctx: any, height: number, room: number): { Module }
+-- With little room, first the date goes (1) and then the percentages (2).
+local function modules(ctx: any, height: number, room: number, tight: number): { Module }
     local data = ctx.data
     local list: { Module } = {}
     local function icon(code: number, color: string?, size: number?): kit.Part
@@ -98,8 +99,8 @@ local function modules(ctx: any, height: number, room: number): { Module }
             name = "sound", popout = "sound",
             parts = {
                 icon(audio.icon(data.volume, data.muted), if data.muted then theme.red else nil),
-                label(`{math.round(data.volume)}%`),
-            },
+                if tight < 2 then label(`{math.round(data.volume)}%`) else nil,
+            } :: any,
             onRightClick = function() omniwm.run("volume mute") end,
             onScroll = function(next, steps) audio.change(next.data, steps * 5) end,
         }
@@ -131,7 +132,7 @@ local function modules(ctx: any, height: number, room: number): { Module }
     if brightness and brightness.available then
         list[#list + 1] = {
             name = "backlight", popout = "backlight",
-            parts = { icon(audio.brightnessIcon(brightness.value)), label(`{math.round(brightness.value)}%`) },
+            parts = { icon(audio.brightnessIcon(brightness.value)), if tight < 2 then label(`{math.round(brightness.value)}%`) else nil } :: any,
             onScroll = function(next: any, steps: number)
                 local now = next.data.brightness
                 audio.setBrightness(math.clamp((if now then now.value else 0) / 100 + steps * 0.05, 0, 1))
@@ -159,7 +160,7 @@ local function modules(ctx: any, height: number, room: number): { Module }
     list[#list + 1] = {
         name = "calendar", popout = "calendar",
         parts = {
-            label(os.date("!%Y-%m-%d", now) :: string, { color = theme.textDim }),
+            if tight < 1 then label(os.date("!%Y-%m-%d", now) :: string, { color = theme.textDim }) else kit.space(0, height),
             kit.row(0, { digits(ctx, height, os.date("!%H:%M", now) :: string), label(os.date("!:%S", now) :: string) }, height),
         },
     }
@@ -239,10 +240,14 @@ function bar.draw(ctx: any, g: any): (any, { [string]: number })
         end
         return total, each
     end
-    local bare = modules(ctx, height, 0)
-    local used = widths(bare)
+    local bare: { Module }, used, tight = {}, math.huge, -1
+    while used > g.size.w - theme.border - middleEnd - 8 and tight < 2 do
+        tight += 1
+        bare = modules(ctx, height, 0, tight)
+        used = widths(bare)
+    end
     local room = g.size.w - theme.border - used - middleEnd - 30
-    local list = if room > 40 and ctx.data.media then modules(ctx, height, room) else bare
+    local list = if room > 40 and ctx.data.media then modules(ctx, height, room, tight) else bare
     local total, each = widths(list)
     local x = g.size.w - theme.border - total
     for index, m in list do

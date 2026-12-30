@@ -71,10 +71,17 @@ function workspaces.draw(ctx: any, height: number, slots: { [string]: number }, 
     x += logoWidth + gap
 
     local list = workspaces.shown(ctx)
+    -- Without room for all names, only the active one keeps its name.
+    local needed = x
+    for _, workspace in list do
+        needed += ctx.format.measure(workspace.name, { font = theme.font, size = theme.fontSize, weight = "semibold" }) + 24 + gap
+    end
+    local short = needed > room
     for _, workspace in list do
         local isActive = workspace.id == current or (current == nil and workspace.focused)
         local lit = isActive and not front
-        local label = kit.label(ctx, workspace.name, { color = if lit then theme.accentText else theme.text })
+        local name = if short and not isActive then string.match(workspace.name, "^(%d+):") or workspace.name else workspace.name
+        local label = kit.label(ctx, name, { color = if lit then theme.accentText else theme.text })
         local width = label.w + 24
         if x + width > room then
             break
