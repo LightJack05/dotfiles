@@ -19,7 +19,7 @@ The files are links into the Nix store. OmniWM's settings window can't change th
    - Location and Bluetooth: the popouts ask for them. System Audio Recording: for the bars behind the player.
 2. Log out and in again: "Displays have separate Spaces" has to be on, and the defaults switch it on.
 3. System Settings → Lock Screen: turn the display off after 10 minutes and require the password immediately. On Linux, hypridle does this.
-4. Put pictures into `~/Wallpapers` for the button and `SUPER+O, w, r`.
+4. Put pictures into `~/Wallpapers` for `SUPER+O, w, r`.
 
 ## How the shell works
 OmniWM calls `render` in `shell/desktop/widgets/desktop/init.luau`, which returns a tree of boxes and texts for a whole screen. It runs again when something it read from `ctx.data` changes, or something in `ctx.state`. OmniWM compares the trees and animates the differences: an element with the same `key` and an `animate` moves to its new place, `appear` and `exit` are for coming and going. So nothing here runs per frame.
@@ -31,7 +31,8 @@ OmniWM calls `render` in `shell/desktop/widgets/desktop/init.luau`, which return
 | `frame.luau` | The glass: the border, and the boxes that grow out of it |
 | `bar/` | The bar and its workspaces |
 | `popouts/`, `popout-state.luau` | What opens below the bar, and when it opens and closes |
-| `panels/` | Player, notifications, Mission Control and emoji picker. Each is a key mode of `init.luau` |
+| `panels/` | Player, notifications, Mission Control and emoji picker. With the keys, each is a key mode of `init.luau` |
+| `open-panel.luau` | Which panel is open |
 | `osd.luau` | Volume, brightness and track for a moment |
 | `quick.luau`, `saved.luau` | The tiles, and what stays switched on or off |
 | `pip/` | Pip: `behavior` (what it does), `body` and `bubble` (looks), `touch`, `knock` and `game` (what it reacts to) |
@@ -50,9 +51,12 @@ To add something to the bar, add it to `modules` in `bar/bar.luau` and its popou
 - Other keys don't leave a mode, only Escape does. In WORKSPACE, Shift moves windows to 1 to 10 only; MOVE reaches all 40.
 - `SUPER+O, b, r` restarts OmniWM, shell included.
 
-**Windows.** OmniWM animates them, but without the bounce. Special workspaces are scratchpads: their windows float, and OmniWM forgets them when it restarts. Workspaces belong to a screen: 1 to 20 to the main one, 21 to 40 to a second one.
+**Windows.** SUPER and the left mouse button move a window only from OmniWM 0.9.6 on. Until nixpkgs has it, use Ctrl+Command. OmniWM animates windows, but without the bounce. Special workspaces are scratchpads: their windows float, and OmniWM forgets them when it restarts. Workspaces belong to a screen: 1 to 20 to the main one, 21 to 40 to a second one.
 
 **Shell.**
+- In every key mode, also in the panels opened with a key, OmniWM shows its own list of the keys at the lower edge. There is no setting for it.
+- Buttons can't run anything from `init.luau`. So the next wallpaper only has its keys, `SUPER+O, w, r`, and an empty special workspace has to be started with its key. Escape closes the notifications only if a key opened them; a click next to them always does.
+- The sound popout can't choose a microphone. The tray shows the apps listed in `settings.luau`.
 - macOS keeps its own notification banners, lock screen, and switches for Wi-Fi, Bluetooth, Focus and the power mode. The shell shows their state and opens the settings. The buttons of a notification are only on the banner.
 - There is no state of a VPN, and no flight mode.
 - The popout of a workspace lists its windows, with a live preview of the one below the pointer, instead of a picture of all.

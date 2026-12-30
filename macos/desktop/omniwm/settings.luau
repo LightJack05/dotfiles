@@ -26,7 +26,7 @@ for number = 1, 40 do
     }
 end
 
--- Super and a button of the mouse, like in Hyprland
+-- Super and a button of the mouse, like in Hyprland. Moving needs OmniWM 0.9.6.
 local gestures: any = {
     mouseResizeModifier = "controlOptionCommand",
     -- Only for the Niri layout, and it would need the same three fingers.
@@ -75,6 +75,9 @@ local settings: OmniWMSettings = {
         labels = { ["1"] = "magic", ["2"] = "music", ["3"] = "btop", ["4"] = "intelligence" },
     },
     clipboard = { historyEnabled = true },
+    -- Apps whose icons move from the menu bar into the bar of the shell. macOS
+    -- doesn't tell which there are, so list them here.
+    hiddenBar = { enabled = true, hiddenBundleIDs = { "cc.ffitch.shottr", "com.lujjjh.LinearMouse" } },
     commandPalette = { openExpanded = true },
     launcher = { shell = "zsh", terminal = "kitty" },
     quakeTerminal = { enabled = false },

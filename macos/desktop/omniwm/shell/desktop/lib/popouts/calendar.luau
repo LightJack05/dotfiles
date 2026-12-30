@@ -37,7 +37,11 @@ return function(ctx: any): kit.Part
         end
     end
     local items = {
-        { kit.label(ctx, os.date("!%B %Y", first * day) :: string, { size = 15, h = 28 }), 8, 0 },
+        { { node = ui.stack({
+            key = "today", w = 180, h = 28, cursor = "pointer", help = "Today",
+            onClick = function(next) next.state.calendarOffset = 0 end,
+            kit.label(ctx, os.date("!%B %Y", first * day) :: string, { size = 15, h = 28, w = 180 }).node,
+        }), w = 180, h = 28 }, 8, 0 },
         { kit.iconButton({ code = 0xf0141, onClick = turn(-1) }), width - 56, 0 },
         { kit.iconButton({ code = 0xf0142, onClick = turn(1) }), width - 28, 0 },
     }

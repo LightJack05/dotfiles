@@ -86,7 +86,16 @@ function osd.watch(ctx: any)
     local state, data = ctx.state, ctx.data
     if data.volume then
         local sound = `{math.round(data.volume)} {data.muted}`
-        if state.sound and state.sound ~= sound then
+        local device = ""
+        for _, output in data.outputs or {} do
+            device = if output.default then output.id else device
+        end
+        if state.device ~= device then
+            -- Another one has its own volume, which arrives a moment later.
+            state.device, state.deviceSettles = device, true
+            omniwm.after(0.7, function() state.deviceSettles = nil end)
+        end
+        if state.sound and state.sound ~= sound and not state.deviceSettles then
             flash(ctx, "volume", 1.4)
         end
         state.sound = sound

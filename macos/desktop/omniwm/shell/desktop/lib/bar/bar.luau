@@ -5,6 +5,8 @@ local audio = require("../audio")
 local kit = require("../kit")
 local music = require("../music")
 local network = require("../network")
+local openPanel = require("../open-panel")
+local pip = require("../pip/pip")
 local popouts = require("../popout-state")
 local theme = require("../theme")
 local workspaces = require("./workspaces")
@@ -48,6 +50,15 @@ local function digits(ctx: any, height: number, text: string): kit.Part
         }
     end
     return kit.row(0, parts, height)
+end
+
+local function toggleNotifications(ctx: any)
+    if openPanel.name(ctx) == "notifications" then
+        openPanel.close(ctx)
+    else
+        ctx.state.panel = "notifications"
+        pip.host(ctx, "notifications")
+    end
 end
 
 -- With little room, first the date goes (1) and then the percentages (2).
@@ -189,7 +200,7 @@ local function modules(ctx: any, height: number, room: number, tight: number): {
     if count > 0 then
         bell[2] = label(tostring(count), { color = theme.accent })
     end
-    list[#list + 1] = { name = "notifications", parts = bell, onClick = function() omniwm.invokeFlexCommand("Notifications") end,
+    list[#list + 1] = { name = "notifications", parts = bell, onClick = toggleNotifications,
         onRightClick = "focus settings" }
     return list
 end

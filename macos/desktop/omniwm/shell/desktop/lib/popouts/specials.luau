@@ -17,11 +17,11 @@ return function(ctx: any): kit.Part
         end
         parts[#parts + 1] = kit.entry(ctx, width, {
             key = "special-" .. special.name, icon = special.icon, title = special.title,
-            subtitle = if count == 0 then "Empty" elseif count == 1 then title else `{count} windows`,
+            subtitle = if count == 0 then `Empty  ·  SUPER + ALT + {special.key} starts it` elseif count == 1 then title else `{count} windows`,
             active = pad ~= nil and pad.visible,
-            onClick = function(next)
+            onClick = if count == 0 then nil else function(next)
                 popouts.close(next)
-                specials.toggle(special.name)
+                specials.toggle(special.slot)
             end,
         })
     end

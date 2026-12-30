@@ -10,7 +10,7 @@ return function(ctx: any): kit.Part
     local parts = {
         kit.header(ctx, width, "Sound", {
             kit.iconButton({ code = 0xf0493, help = "Sound settings", onClick = function()
-                omniwm.invokeFlexCommand("Sound settings")
+                omniwm.open("x-apple.systempreferences:com.apple.Sound-Settings.extension")
             end }),
         }),
         kit.section(ctx, width, "Output"),

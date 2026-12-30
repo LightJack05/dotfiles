@@ -6,10 +6,10 @@
 local specials = {}
 
 specials.list = table.freeze({
-    { slot = 1, name = "magic", title = "Magic", icon = 0xf0068 },
-    { slot = 2, name = "music", title = "Music", icon = 0xf075a },
-    { slot = 3, name = "btop", title = "Btop", icon = 0xf0a07 },
-    { slot = 4, name = "intelligence", title = "Intelligence", icon = 0xf09d1 },
+    { slot = 1, name = "magic", key = "S", title = "Magic", icon = 0xf0068 },
+    { slot = 2, name = "music", key = "M", title = "Music", icon = 0xf075a },
+    { slot = 3, name = "btop", key = "B", title = "Btop", icon = 0xf0a07 },
+    { slot = 4, name = "intelligence", key = "I", title = "Intelligence", icon = 0xf09d1 },
 })
 
 -- The scratchpad in a slot, if it has windows
@@ -33,9 +33,9 @@ function specials.front(ctx: any): any
     return nil
 end
 
--- Has to run from a click, see "fromWidgets" in init.luau.
-function specials.toggle(name: string)
-    omniwm.invokeFlexCommand("Special workspace: " .. name)
+-- Only one with windows. Starting its program is up to its keys in init.luau.
+function specials.toggle(slot: number)
+    omniwm.run(`scratchpad toggle {slot}`)
 end
 
 return table.freeze(specials)

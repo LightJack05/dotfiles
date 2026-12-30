@@ -171,7 +171,9 @@ omniwm.on("workspace.active", function(event)
     for _, workspace in event.workspaces or {} do
         local argv = onEmpty[workspace.name]
         local counts = workspace.windowCounts
-        if workspace.current and argv and counts and counts.total == 0 and os.time() - (startedAt[workspace.name] or 0) > 15 then
+        -- A special workspace counts for the one it was last shown on.
+        local empty = counts and counts.total == counts.scratchpad
+        if workspace.current and argv and empty and os.time() - (startedAt[workspace.name] or 0) > 15 then
             startedAt[workspace.name] = os.time()
             omniwm.launch(argv)
         end
@@ -232,7 +234,7 @@ end
 
 for _, special in specials do
     bind(SUPER_ALT .. special.key, toggleSpecial(special), { reads = barReads })
-    omniwm.command("Special workspace: " .. special.name, toggleSpecial(special), { reads = barReads, fromWidgets = true })
+    omniwm.command("Special workspace: " .. special.name, toggleSpecial(special), { reads = barReads })
 end
 bind(SUPER_SHIFT .. "S", cmd.scratchpad("assign", 1))
 
@@ -270,8 +272,9 @@ end
 for key, number in workspaceKeys do
     bind(key, cmd.moveToWorkspace(number), { mode = "move" })
     bind("Option+" .. key, cmd.moveToWorkspace(20 + number), { mode = "move" })
-    bind(key, go(cmd.switchWorkspace("anywhere", number)), { mode = "workspace", reads = barReads })
-    bind("Option+" .. key, go(cmd.switchWorkspace("anywhere", 20 + number)), { mode = "workspace", reads = barReads })
+    bind(key, go(cmd.switchWorkspace("anywhere", number)), { mode = "workspace", label = `Workspace {number}`, reads = barReads })
+    bind("Option+" .. key, go(cmd.switchWorkspace("anywhere", 20 + number)),
+        { mode = "workspace", label = `Workspace {20 + number}`, reads = barReads })
     -- A mode takes 64 keys, which leaves none for Shift with F1 to F10 and with
     -- Alt. The mode "move" has them all.
     if number <= 10 then
@@ -280,10 +283,10 @@ for key, number in workspaceKeys do
 end
 for key, where in { H = "prev", ["Left Arrow"] = "prev", L = "next", ["Right Arrow"] = "next" } :: { [string]: string } do
     if where == "prev" then
-        bind(key, go(cmd.switchWorkspace("prev")), { mode = "workspace", reads = barReads })
+        bind(key, go(cmd.switchWorkspace("prev")), { mode = "workspace", label = "Previous workspace", reads = barReads })
         bind("Shift+" .. key, cmd.moveToWorkspace("up"), { mode = "workspace" })
     else
-        bind(key, go(cmd.switchWorkspace("next")), { mode = "workspace", reads = barReads })
+        bind(key, go(cmd.switchWorkspace("next")), { mode = "workspace", label = "Next workspace", reads = barReads })
         bind("Shift+" .. key, cmd.moveToWorkspace("down"), { mode = "workspace" })
     end
 end
@@ -297,9 +300,9 @@ local function thenLeave(argv: { string }, notice: string): ConfigFunction
 end
 bind("W", modes["config-wallpaper"], { mode = "config" })
 bind("B", modes["config-shell"], { mode = "config" })
-bind("R", thenLeave({ apps.wallpaper }, "Next wallpaper"), { mode = "config-wallpaper" })
+bind("R", thenLeave({ apps.wallpaper }, "Next wallpaper"), { mode = "config-wallpaper", label = "Next wallpaper" })
 bind("R", thenLeave({ "/bin/sh", "-c", `/bin/launchctl kickstart -k "gui/$(id -u)/{apps.agent}"` }, "Restarting OmniWM"),
-    { mode = "config-shell" })
+    { mode = "config-shell", label = "Restart OmniWM" })
 
 -- The panels of the shell
 local playerMode = omniwm.keymap.mode("player")
@@ -307,8 +310,10 @@ local missionMode = omniwm.keymap.mode("mission-control")
 local notificationsMode = omniwm.keymap.mode("notifications")
 local emojiMode = omniwm.keymap.mode("emoji")
 
--- Lists what runs for Mission Control, again and again while it is open.
-local function measure()
+-- Lists what runs for Mission Control, again and again while it is open. Each
+-- opening counts, so that an earlier one doesn't go on next to it.
+local opened = 0
+local function measure(opening: number)
     omniwm.launch({ "/bin/ps", "-Aceo", "pcpu=,pmem=,comm=", "-r" }, function(result)
         local lines = {}
         for line in string.gmatch(result.stdout, "[^\n]+") do
@@ -322,13 +327,11 @@ local function measure()
             end
         end
         omniwm.dispatch("shell", "set", "processes", table.concat(lines, "\n"))
-        if currentMode == "mission-control" then
-            omniwm.timer({ afterSeconds = 3 }, function()
-                if currentMode == "mission-control" then
-                    measure()
-                end
-            end)
-        end
+        omniwm.timer({ afterSeconds = 3 }, function()
+            if currentMode == "mission-control" and opening == opened then
+                measure(opening)
+            end
+        end)
     end)
 end
 
@@ -345,35 +348,33 @@ bind(SUPER .. "Period", showEmoji, { reads = whereReads })
 for chord, key in {
     Space = "play", H = "previous", ["Left Arrow"] = "previous", L = "next", ["Right Arrow"] = "next",
 } :: { [string]: string } do
-    bind(chord, function(ctx) tell(ctx, "key", key) end, { mode = "player", reads = whereReads })
+    bind(chord, function(ctx) tell(ctx, "key", key) end, { mode = "player", label = key, reads = whereReads })
 end
 for chord, key in { K = "volume-up", ["Up Arrow"] = "volume-up", J = "volume-down",
     ["Down Arrow"] = "volume-down" } :: { [string]: string } do
-    bind(chord, function(ctx) tell(ctx, "key", key) end, { mode = "player", reads = whereReads, repeatWhileHeld = true })
+    bind(chord, function(ctx) tell(ctx, "key", key) end, { mode = "player", label = key, reads = whereReads, repeatWhileHeld = true })
 end
 -- A mode needs a key.
 bind("Q", cmd.exitKeyboardMode(), { mode = "mission-control" })
 bind("Q", cmd.exitKeyboardMode(), { mode = "notifications" })
 for chord, step in { ["Left Arrow"] = "-1 0", ["Right Arrow"] = "1 0", ["Up Arrow"] = "0 -1",
     ["Down Arrow"] = "0 1" } :: { [string]: string } do
-    bind(chord, function(ctx) tell(ctx, "emoji-move", step) end, { mode = "emoji", reads = whereReads, repeatWhileHeld = true })
+    bind(chord, function(ctx) tell(ctx, "emoji-move", step) end, { mode = "emoji", label = "Move", reads = whereReads, repeatWhileHeld = true })
 end
 
 omniwm.on("keybinds.submap", function(event)
     currentMode = event.name
     omniwm.dispatch("shell", "set", "mode", event.name)
     if event.name == "mission-control" then
-        measure()
+        opened += 1
+        measure(opened)
     end
 end)
 
---------------------------------------------- for buttons of the shell
+----------------------------------------------------- in the launcher
 
-omniwm.command("Notifications", showNotifications, { reads = whereReads, fromWidgets = true })
+omniwm.command("Notifications", showNotifications, { reads = whereReads })
 omniwm.command("Music player", showPlayer, { reads = whereReads })
 omniwm.command("Mission Control", showMission, { reads = whereReads })
-omniwm.command("Next wallpaper", function() omniwm.launch({ apps.wallpaper }) end, { fromWidgets = true })
-omniwm.command("Sound settings", function()
-    omniwm.launch({ "/usr/bin/open", "x-apple.systempreferences:com.apple.Sound-Settings.extension" })
-end, { fromWidgets = true })
+omniwm.command("Next wallpaper", function() omniwm.launch({ apps.wallpaper }) end)
 omniwm.command("Pip", function(ctx) tell(ctx, "pip") end, { reads = whereReads })

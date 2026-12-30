@@ -38,6 +38,10 @@ function popouts.close(ctx: any)
 end
 
 local function show(state: any, target: any, pinned: boolean)
+    if not state.pop or state.pop.key ~= target.key then
+        -- Starts at today again.
+        state.calendarOffset = 0
+    end
     state.pop = { name = target.name, arg = target.arg, key = target.key, pinned = pinned }
 end
 

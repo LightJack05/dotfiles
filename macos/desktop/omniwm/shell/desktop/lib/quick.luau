@@ -68,8 +68,6 @@ function quick.tiles(ctx: any, width: number, options: { compact: boolean?, play
             active = awake.on,
             tint = theme.orange, onClick = if awake.on then "session awake off" else "session awake on" }
     end
-    tiles[#tiles + 1] = { key = "wallpaper", icon = 0xf0e09, title = "Next wallpaper", subtitle = "From ~/Wallpapers",
-        onClick = function() omniwm.invokeFlexCommand("Next wallpaper") end }
     if options.playful then
         local playful, on = ctx.state.playful, ctx.state.pip
         tiles[#tiles + 1] = { key = "jelly", icon = 0xf0674, title = "Jelly", subtitle = if playful then "Things wobble" else "Off",

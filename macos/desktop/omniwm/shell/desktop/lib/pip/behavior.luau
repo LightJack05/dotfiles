@@ -6,6 +6,7 @@
 local kit = require("../kit")
 local lines = require("../data/pip-lines")
 local music = require("../music")
+local openPanel = require("../open-panel")
 local saved = require("../saved")
 local theme = require("../theme")
 
@@ -256,7 +257,7 @@ end
 -- What Pip sees in a panel
 local function watchPanel(ctx: any, pip: any)
     behavior.after(ctx, pip, "watch", 0.4, function(now)
-        if ctx.data.vars.mode ~= now.host then
+        if openPanel.name(ctx) ~= now.host then
             ctx.state.pipHere = nil
             behavior.wait(ctx)
             return
@@ -306,7 +307,7 @@ function behavior.toggle(ctx: any)
     saved.toggle(ctx, "pip")
     if not state.pip then
         state.pipHere, state.game = nil, nil
-    elseif ctx.data.vars.mode == "notifications" then
+    elseif openPanel.name(ctx) == "notifications" then
         behavior.host(ctx, "notifications", "Hello, world!")
     end
 end
