@@ -282,6 +282,12 @@ Item {
 
         property point before
 
+        function sweep(way: real): void {
+            root.stroked += way;
+            if (root.stroked > 260 && root.mood !== "love" && !root.playing && !cookie.running)
+                root.stroke();
+        }
+
         onEntered: {
             before = Qt.point(mouseX, mouseY);
             root.stroked = 0;
@@ -289,11 +295,11 @@ Item {
                 root.feel("surprised", 900);
         }
         onPositionChanged: event => {
-            root.stroked += Math.abs(event.x - before.x) + Math.abs(event.y - before.y);
+            sweep(Math.abs(event.x - before.x) + Math.abs(event.y - before.y));
             before = Qt.point(event.x, event.y);
-            if (root.stroked > 260 && root.mood !== "love" && !root.playing && !cookie.running)
-                root.stroke();
         }
+        // Scrolling strokes it too, a notch of the wheel is 120.
+        onWheel: event => sweep(Math.abs(event.angleDelta.x) + Math.abs(event.angleDelta.y))
         onClicked: event => {
             root.stroked = 0;
             if (root.busy)
