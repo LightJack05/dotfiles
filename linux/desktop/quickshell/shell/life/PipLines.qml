@@ -31,7 +31,9 @@ Singleton {
 
     readonly property bool late: hour >= 23 || hour < 6
 
-    readonly property SystemClock clock: SystemClock { precision: SystemClock.Hours }
+    // Its timer stands still during suspend. By the hour, Pip would sleep on for up
+    // to an hour after waking the machine.
+    readonly property SystemClock clock: SystemClock { precision: SystemClock.Minutes }
 
     // Clippy's department. An action answers with what it returns.
     readonly property var tips: [
